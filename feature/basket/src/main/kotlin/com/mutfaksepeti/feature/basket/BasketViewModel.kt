@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.mutfaksepeti.core.domain.basket.BasketEngine
 import com.mutfaksepeti.core.domain.basket.BasketLine
 import com.mutfaksepeti.core.domain.basket.LineCost
+import com.mutfaksepeti.core.domain.basket.QuantityStepper
 import com.mutfaksepeti.core.domain.repository.BasketRepository
 import com.mutfaksepeti.core.domain.repository.CatalogRepository
 import com.mutfaksepeti.core.domain.repository.PriceRepository
@@ -34,6 +35,7 @@ data class BasketRowUi(
 data class BasketUiState(
     val loading: Boolean = true,
     val sections: List<Pair<Category, List<BasketRowUi>>> = emptyList(),
+    val categories: List<Category> = emptyList(),
     val itemCount: Int = 0,
     val maxItems: Int = PREMIUM_LIMIT,
     val cheapestChain: Chain? = null,
@@ -67,13 +69,15 @@ class BasketViewModel @Inject constructor(
                     .groupBy { it.product.id }
                     .mapValues { (_, offers) -> offers.minBy { it.cost.value } }
                 val rows = lines.map { BasketRowUi(it.product, it.qty, cheapestByProduct[it.product.id]) }
-                val categories = catalog.categories().associateBy { it.id }
+                val allCategories = catalog.categories().sortedBy { it.sortOrder }
+                val categories = allCategories.associateBy { it.id }
                 val inBasket = lines.map { it.product.id }.toSet()
                 BasketUiState(
                     loading = false,
                     sections = rows.groupBy { it.product.categoryId }
                         .mapNotNull { (catId, r) -> categories[catId]?.let { it to r } }
                         .sortedBy { it.first.sortOrder },
+                    categories = allCategories,
                     itemCount = rows.size,
                     cheapestChain = comparison.cheapest?.chain,
                     cheapestTotal = comparison.cheapest?.total,
@@ -83,7 +87,23 @@ class BasketViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BasketUiState())
 
-    fun add(product: CanonicalProduct) = viewModelScope.launch { basketRepository.add(product.id, product.defaultQty) }
+    fun add(product: CanonicalProduct) = viewModelScope.launch {
+        basketRepository.add(product.id, product.defaultQty)
+    }
 
-    fun remove(productId: String) = viewModelScope.launch { basketRepository.remove(productId) }
+    fun incrementQty(product: CanonicalProduct, currentQty: Long) = viewModelScope.launch {
+        basketRepository.updateQty(product.id, QuantityStepper.increment(product, currentQty))
+    }
+
+    fun decrementQty(product: CanonicalProduct, currentQty: Long) = viewModelScope.launch {
+        basketRepository.updateQty(product.id, QuantityStepper.decrement(product, currentQty))
+    }
+
+    fun updateQty(productId: String, qty: Long) = viewModelScope.launch {
+        basketRepository.updateQty(productId, qty)
+    }
+
+    fun remove(productId: String) = viewModelScope.launch {
+        basketRepository.remove(productId)
+    }
 }

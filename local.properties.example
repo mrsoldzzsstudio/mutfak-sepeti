@@ -1,0 +1,5 @@
+# Copy to local.properties (git-ignored) and fill in your Supabase project values.
+# When left blank or omitted, the app runs gracefully in Demo mode with fictional prices.
+#
+# SUPABASE_URL=https://<your-project-ref>.supabase.co
+# SUPABASE_ANON_KEY=<your-anon-public-key>

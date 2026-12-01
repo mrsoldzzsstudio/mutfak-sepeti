@@ -9,22 +9,26 @@ Android app that shows Turkish households which supermarket (BİM, A101, ŞOK, M
 ## Modules
 | Module | Purpose |
 |---|---|
-| `:app` | Application, `MainActivity`, 4-tab navigation shell (Sepetim · Karşılaştır · Aktüel · Fiş Tara) |
-| `:core:model` | Pure Kotlin models: `Chain`, `Kurus` (tr-TR money), products, prices, badges |
-| `:core:domain` | Repository interfaces, `BasketEngine` (single-store + smart 2-store split), WhatsApp list formatter, Turkish suffix helper |
-| `:core:data` | Hilt bindings. G2 ships **demo** repositories with fictional prices; Supabase/Room implementations arrive in G3 |
+| `:app` | Application, `MainActivity`, Onboarding gate, 4-tab navigation shell + district switcher |
+| `:core:model` | Pure Kotlin models: `Chain`, `Kurus` (tr-TR money), products, prices, badges, locations |
+| `:core:domain` | Repository interfaces, `BasketEngine` (single-store + smart 2-store split), `QuantityStepper`, WhatsApp list formatter, Turkish suffix helper |
+| `:core:data` | Room offline-first cache, DataStore user settings, Supabase PostgREST RPC client (`get_resolved_prices`), plus automatic fallback to demo prices when `SUPABASE_URL`/`SUPABASE_ANON_KEY` are blank |
 | `:core:designsystem` | Theme, shared components, formatters, generated `strings.xml` |
+| `:feature:onboarding` | First-launch onboarding (pilot city/district picker + non-pilot fallback + 25 pre-selected staples) |
 | `:feature:basket` / `compare` / `aktuel` / `receipt` | One module per tab |
 
 ## Requirements
 JDK 21 · Android SDK with `platforms;android-37.2` and `build-tools;37.0.0` · Python 3.10+ (generators) · Docker (optional, for SQL tests).
 
+## Supabase config (optional for local dev)
+Copy `local.properties.example` to `local.properties` (git-ignored) and set `SUPABASE_URL` and `SUPABASE_ANON_KEY` (or export them as env vars). When left blank, the app gracefully runs on bundled demo prices with a visible demo banner.
+
 ## Common commands
 ```bash
 ./gradlew assembleDebug                 # app/build/outputs/apk/debug/app-debug.apk
-./gradlew test                          # unit tests (BasketEngine, Kurus, Turkish suffix, WhatsApp formatter)
+./gradlew test                          # unit tests (BasketEngine, Room/sync, Onboarding, Kurus, Turkish suffix, WhatsApp)
 ./gradlew lintDebug
-python3 tools/gen_seed.py               # staples-catalog.md → SeedCatalog.kt, DemoPrices.kt, supabase/seed.sql, sample CSV
+python3 tools/gen_seed.py               # staples-catalog.md → SeedCatalog.kt, DemoPrices.kt, SeedLocations.kt, seed.sql, sample CSV
 python3 tools/gen_strings.py            # copy-deck-tr.md → core/designsystem/.../values/strings.xml
 supabase/tests/docker_test.sh           # migrations + seed import + resolver + RLS on Postgres 17
 ```

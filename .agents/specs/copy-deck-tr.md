@@ -236,4 +236,38 @@ _Mutfak Sepeti ile hesaplandı_ 👉 {deeplink}
 | action_add | Ekle |
 | action_remove | Çıkar |
 
+## 14. G3 Onboarding & Core Loop Additions
+| key | tr |
+|---|---|
+| onb_next | Devam et |
+| onb_back | Geri |
+| onb_district_search_hint | İlçe ara… |
+| onb_district_other_city | Başka bir şehirdeyim |
+| onb_district_other_city_label | Türkiye geneli (Aktüel) |
+| onb_district_non_pilot_body | Şimdilik İstanbul, Ankara ve Antalya'da ilçe bazlı fiyat takibi yapıyoruz. Diğer şehirlerde ulusal aktüel indirimlerini ve fiş takibini hemen kullanabilirsin. |
+| onb_district_non_pilot_cta | Aktüel moduyla devam et |
+| onb_household_subtitle | Evine göre sepet önerisini hemen ayarlayalım. |
+| onb_staples_search_hint | Ürün ara… |
+| onb_staples_all_categories | Tümü |
+| onb_staples_min_hint | Devam etmek için en az 1 ürün seç. |
+| onb_staples_limit_reached | En fazla %1$d ürün seçebilirsin. |
+| basket_qty_edit_title | Miktarı ayarla |
+| basket_qty_decrease | Azalt |
+| basket_qty_increase | Artır |
+| compare_split_show_items | Alışveriş listesini göster |
+| compare_split_hide_items | Listeyi gizle |
+| compare_non_pilot_note | Aktüel modundasın: ulusal aktüel ve genel raf fiyatları gösteriliyor. |
+| compare_empty_title | Karşılaştırılacak ürün yok |
+| compare_empty_body | Sepetim sekmesinden sabit ürünlerini ekle, en ucuz marketi hemen hesaplayalım. |
+| aktuel_filter_basket | Sepetimdekiler |
+| aktuel_filter_all | Tüm aktüeller |
+| aktuel_all_chains | Tüm marketler |
+| aktuel_add_to_basket | Sepete ekle |
+| aktuel_in_basket | Sepetinde |
+| aktuel_empty_all | Bu hafta aktif aktüel indirimi bulunamadı. |
+| aktuel_discount_badge | -%%%1$d |
+| district_change_title | İlçeni değiştir |
+| sync_refreshing | Fiyatlar güncelleniyor… |
+| sync_refresh_cta | Yenile |
+
 > **Suffix rule:** never put a Turkish case suffix right after a `%s` placeholder in a resource string (e.g. `%1$s'te`). The right form depends on the word (BİM'de / ŞOK'ta). Either reword the string, or build the word in code with `TurkishSuffix` (`:core:domain`).

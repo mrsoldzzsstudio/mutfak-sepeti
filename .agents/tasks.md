@@ -29,5 +29,17 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE`. Owner: `agent` or `PO` (
 | G2-09 | Register domain `mutfaksepeti.com(.tr)`, Play developer account (Personal, D8) | PO | TODO | |
 | G2-10 | TÜRKPATENT trademark search "Mutfak Sepeti" (class 9, 35) | PO | TODO | |
 
-## G3–G6
+## G3 — Core Loop & Offline-First Data
+| ID | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| G3-01 | `SUPABASE_URL` / `SUPABASE_ANON_KEY` via `local.properties` / env → `BuildConfig`, automatic demo fallback | agent | DONE | `local.properties.example` added; `release.yml` forwards optional secrets |
+| G3-02 | Room database (`basket_item`, `resolved_price`), DataStore user profile, Supabase PostgREST RPC (`get_resolved_prices`) | agent | DONE | `OfflineFirstPriceRepository`, `OfflineFirstAktuelRepository`, `RoomBasketRepository` |
+| G3-03 | Location seed generator (`SeedLocations.kt`: 3 pilot cities, 83 districts) + non-pilot fallback | agent | DONE | Shared source with `supabase/seed.sql` |
+| G3-04 | `:feature:onboarding` (Welcome, pilot city/district + non-pilot Aktüel fallback, household toggles, 25 pre-selected staples) | agent | DONE | Routes to `Karşılaştır` on completion; district switcher in TopAppBar |
+| G3-05 | Interactive `Sepetim` (Room persistence, tap-to-edit quantity stepper, category-filtered add sheet) | agent | DONE | `QuantityStepper` domain helper |
+| G3-06 | Interactive `Karşılaştır` (single-store vs. smart 2-store split ≥50 ₺/5%, expandable per-store breakdown, `ACTION_SEND` WhatsApp export) | agent | DONE | Non-pilot notice + empty state |
+| G3-07 | Interactive `Aktüel` (basket/all toggle, chain filter, discount % badge, one-tap `Sepete ekle`) + clean `Fiş Tara` (permission-minimal) | agent | DONE | `INTERNET` permission only in merged manifest |
+| G3-08 | Unit tests (Room/sync/DataStore, Onboarding, QuantityStepper) + `assembleDebug test lintDebug` | agent | DONE | 22 unit tests passing, 0 lint errors |
+
+## G4–G6
 Broken down into tasks when each gate is approved (see `plan.md`).

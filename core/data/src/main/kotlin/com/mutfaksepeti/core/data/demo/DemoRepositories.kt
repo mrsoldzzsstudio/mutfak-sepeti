@@ -15,6 +15,9 @@ import com.mutfaksepeti.core.model.Chain
 import com.mutfaksepeti.core.model.FreshnessBadge
 import com.mutfaksepeti.core.model.Kurus
 import com.mutfaksepeti.core.model.ResolvedPrice
+import com.mutfaksepeti.core.model.SyncState
+import com.mutfaksepeti.core.model.UserLocation
+import com.mutfaksepeti.core.model.UserProfile
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
@@ -28,8 +31,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 /*
- * G2 demo implementations backed by generated seed data (tools/gen_seed.py).
- * G3 replaces Price/Aktuel with Supabase-backed repositories and Basket with Room — interfaces stay the same.
+ * Bundled seed & demo repositories (tools/gen_seed.py).
+ * Used automatically whenever SUPABASE_URL / SUPABASE_ANON_KEY are blank or absent, so debug APKs
+ * compile, run, and pass tests out-of-the-box without requiring live backend credentials.
  */
 
 @Singleton
@@ -60,6 +64,10 @@ class InMemoryBasketRepository @Inject constructor(catalog: CatalogRepository) :
     }
 
     override suspend fun remove(canonicalId: String) = state.update { items -> items.filterNot { it.canonicalId == canonicalId } }
+
+    override suspend fun replaceAll(items: List<BasketItem>) {
+        state.value = items
+    }
 }
 
 @Singleton
@@ -83,6 +91,10 @@ class DemoPriceRepository @Inject constructor() : PriceRepository {
 
     override fun observeResolvedPrices(districtId: String, canonicalIds: Set<String>): Flow<List<ResolvedPrice>> =
         flowOf(all.filter { it.canonicalId in canonicalIds })
+
+    override suspend fun refresh(districtId: String, force: Boolean): Result<Int> = Result.success(all.size)
+
+    override fun observeSyncState(): Flow<SyncState> = flowOf(SyncState.IDLE)
 }
 
 @Singleton
@@ -97,11 +109,37 @@ class DemoAktuelRepository @Inject constructor(private val prices: DemoPriceRepo
             }
         }
     }
+
+    override suspend fun refresh(districtId: String, force: Boolean): Result<Int> = prices.refresh(districtId, force)
 }
 
 @Singleton
 class DemoUserSettingsRepository @Inject constructor() : UserSettingsRepository {
-    override fun observeDistrictId(): Flow<String> = flowOf("istanbul-kadikoy")
-    override fun observeDistrictLabel(): Flow<String> = flowOf("Kadıköy, İstanbul")
+    private val profile = MutableStateFlow(UserProfile(onboardingCompleted = true))
+
+    override fun observeProfile(): Flow<UserProfile> = profile
+    override fun observeDistrictId(): Flow<String> = profile.map { it.location.districtId }
+    override fun observeDistrictLabel(): Flow<String> = profile.map { it.location.label }
+    override fun observeOnboardingCompleted(): Flow<Boolean> = profile.map { it.onboardingCompleted }
+
+    override suspend fun completeOnboarding(
+        location: UserLocation,
+        householdSize: Int,
+        hasBaby: Boolean,
+        hasPet: Boolean,
+    ) {
+        profile.value = UserProfile(
+            onboardingCompleted = true,
+            location = location,
+            householdSize = householdSize,
+            hasBaby = hasBaby,
+            hasPet = hasPet,
+        )
+    }
+
+    override suspend fun updateLocation(location: UserLocation) {
+        profile.update { it.copy(location = location) }
+    }
+
     override val isDemoData: Boolean = true
 }

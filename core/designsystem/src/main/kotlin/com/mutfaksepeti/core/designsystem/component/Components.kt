@@ -27,6 +27,7 @@ import com.mutfaksepeti.core.designsystem.theme.MsColors
 import com.mutfaksepeti.core.model.Chain
 import com.mutfaksepeti.core.model.FreshnessBadge
 import com.mutfaksepeti.core.model.Kurus
+import com.mutfaksepeti.core.model.SyncState
 
 /** Price in tr-TR format, optional struck-through regular price for Aktüel deals. */
 @Composable
@@ -129,4 +130,52 @@ fun EmptyState(title: String, body: String, modifier: Modifier = Modifier) {
 @Composable
 fun SavingsText(text: String, modifier: Modifier = Modifier, color: Color = MsColors.Savings) {
     Text(text, modifier = modifier, color = color, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+}
+
+/** Subtle status strip shown when live sync is running, offline, or failed. */
+@Composable
+fun SyncStatusBanner(
+    syncState: SyncState,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (syncState == SyncState.IDLE) return
+    val bg = when (syncState) {
+        SyncState.SYNCING -> MaterialTheme.colorScheme.surfaceVariant
+        SyncState.OFFLINE -> MaterialTheme.colorScheme.tertiaryContainer
+        SyncState.ERROR -> MaterialTheme.colorScheme.errorContainer
+        SyncState.IDLE -> return
+    }
+    val fg = when (syncState) {
+        SyncState.SYNCING -> MaterialTheme.colorScheme.onSurfaceVariant
+        SyncState.OFFLINE -> MaterialTheme.colorScheme.onTertiaryContainer
+        SyncState.ERROR -> MaterialTheme.colorScheme.onErrorContainer
+        SyncState.IDLE -> return
+    }
+    val message = when (syncState) {
+        SyncState.SYNCING -> stringResource(R.string.sync_refreshing)
+        SyncState.OFFLINE -> stringResource(R.string.error_offline)
+        SyncState.ERROR -> stringResource(R.string.error_generic)
+        SyncState.IDLE -> return
+    }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(bg)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodySmall,
+            color = fg,
+            modifier = Modifier.weight(1f),
+        )
+        if (syncState == SyncState.OFFLINE || syncState == SyncState.ERROR) {
+            androidx.compose.material3.TextButton(onClick = onRetry) {
+                Text(stringResource(R.string.action_retry), color = fg)
+            }
+        }
+    }
 }

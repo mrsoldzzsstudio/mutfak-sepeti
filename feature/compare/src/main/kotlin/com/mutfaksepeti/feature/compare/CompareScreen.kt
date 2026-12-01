@@ -3,6 +3,7 @@ package com.mutfaksepeti.feature.compare
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,15 +18,23 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -36,9 +45,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mutfaksepeti.core.designsystem.R
 import com.mutfaksepeti.core.designsystem.component.ChainChip
+import com.mutfaksepeti.core.designsystem.component.EmptyState
 import com.mutfaksepeti.core.designsystem.component.SavingsText
 import com.mutfaksepeti.core.designsystem.component.SectionHeader
+import com.mutfaksepeti.core.designsystem.format.formatQuantity
 import com.mutfaksepeti.core.designsystem.theme.MsColors
+import com.mutfaksepeti.core.domain.basket.LineCost
 import com.mutfaksepeti.core.domain.basket.SingleStoreResult
 import com.mutfaksepeti.core.domain.basket.SplitResult
 import com.mutfaksepeti.core.domain.basket.StoreAssignment
@@ -52,11 +64,19 @@ fun CompareRoute(modifier: Modifier = Modifier, viewModel: CompareViewModel = hi
 
 @Composable
 fun CompareScreen(state: CompareUiState, onShare: (String) -> Unit, modifier: Modifier = Modifier) {
-    val comparison = state.comparison
-    if (state.loading || comparison == null) {
+    if (state.loading) {
         Box(modifier.fillMaxSize()) { CircularProgressIndicator(Modifier.align(Alignment.Center)) }
         return
     }
+    if (state.isEmptyBasket || state.comparison == null) {
+        EmptyState(
+            title = stringResource(R.string.compare_empty_title),
+            body = stringResource(R.string.compare_empty_body),
+            modifier = modifier,
+        )
+        return
+    }
+    val comparison = state.comparison
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Text(stringResource(R.string.compare_title), style = MaterialTheme.typography.headlineSmall)
@@ -66,6 +86,27 @@ fun CompareScreen(state: CompareUiState, onShare: (String) -> Unit, modifier: Mo
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+        }
+
+        if (!state.isPilotLocation) {
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Text(
+                            stringResource(R.string.compare_non_pilot_note),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
             }
         }
 
@@ -111,6 +152,8 @@ fun CompareScreen(state: CompareUiState, onShare: (String) -> Unit, modifier: Mo
 
 @Composable
 private fun SplitCard(split: SplitResult?) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
         modifier = Modifier.fillMaxWidth(),
@@ -127,18 +170,78 @@ private fun SplitCard(split: SplitResult?) {
                         split.savings.format(false),
                     ),
                 )
-                StoreLine(split.first)
-                StoreLine(split.second)
+                StoreSummaryLine(split.first)
+                StoreSummaryLine(split.second)
+
+                TextButton(
+                    onClick = { expanded = !expanded },
+                    contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        if (expanded) stringResource(R.string.compare_split_hide_items)
+                        else stringResource(R.string.compare_split_show_items),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Icon(
+                        if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                        contentDescription = null,
+                    )
+                }
+
+                AnimatedVisibility(visible = expanded) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        HorizontalDivider()
+                        StoreBreakdown(split.first)
+                        HorizontalDivider()
+                        StoreBreakdown(split.second)
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun StoreLine(store: StoreAssignment) {
+private fun StoreSummaryLine(store: StoreAssignment) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ChainChip(store.chain, highlighted = true)
         Text(stringResource(R.string.compare_split_store_items, store.lines.size, store.total.format(false)))
+    }
+}
+
+@Composable
+private fun StoreBreakdown(store: StoreAssignment) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            "${store.chain.displayName} (${store.total.format(false)})",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+        )
+        store.lines.forEach { line ->
+            SplitItemRow(line)
+        }
+    }
+}
+
+@Composable
+private fun SplitItemRow(line: LineCost) {
+    val packText = if (line.isImputed || line.price == null) {
+        stringResource(R.string.compare_estimated)
+    } else {
+        val pack = formatQuantity(line.product.baseUnit, line.price!!.packQty)
+        if (line.packs > 1) "${line.packs} × $pack" else pack
+    }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "• ${line.product.nameTr} ($packText)",
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            line.cost.format(),
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium,
+        )
     }
 }
 

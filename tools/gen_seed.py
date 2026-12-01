@@ -198,6 +198,24 @@ def write_kotlin(cat_order, products, core35, demo_rows):
         f"    val rows: List<DemoPriceRow> = listOf(\n{rows},\n    )\n"
         "}\n", encoding="utf-8")
 
+    city_lines = ",\n".join(
+        f"        City({kt_str(cid)}, {kt_str(name)}, isPilot = true)"
+        for cid, (name, _) in CITIES.items())
+    district_lines = []
+    for cid, (_, names) in CITIES.items():
+        ds = names.split()
+        assert len(ds) == EXPECTED_DISTRICTS[cid], (cid, len(ds))
+        for d in ds:
+            district_lines.append(f"        District({kt_str(cid + '-' + slug(d))}, {kt_str(cid)}, {kt_str(d)})")
+    (KT_DIR / "SeedLocations.kt").write_text(
+        header + "package com.mutfaksepeti.core.data.seed\n\n"
+        "import com.mutfaksepeti.core.model.City\n"
+        "import com.mutfaksepeti.core.model.District\n\n"
+        "object SeedLocations {\n"
+        f"    val cities: List<City> = listOf(\n{city_lines},\n    )\n\n"
+        f"    val districts: List<District> = listOf(\n" + ",\n".join(district_lines) + ",\n    )\n"
+        "}\n", encoding="utf-8")
+
 
 def sql_str(s: str | None) -> str:
     return "null" if s is None else "'" + s.replace("'", "''") + "'"

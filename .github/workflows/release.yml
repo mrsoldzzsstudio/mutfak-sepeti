@@ -62,6 +62,8 @@ jobs:
           MS_KEYSTORE_PASSWORD: ${{ secrets.MS_KEYSTORE_PASSWORD }}
           MS_KEY_ALIAS: ${{ secrets.MS_KEY_ALIAS }}
           MS_KEY_PASSWORD: ${{ secrets.MS_KEY_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: ./gradlew test bundleRelease --console=plain
 
       - name: Upload AAB + mapping as artifacts

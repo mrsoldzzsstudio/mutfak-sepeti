@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.stateIn
 
 data class CompareUiState(
     val loading: Boolean = true,
+    val isEmptyBasket: Boolean = false,
+    val isPilotLocation: Boolean = true,
     val comparison: BasketComparison? = null,
     val shareText: String? = null,
 )
@@ -36,12 +38,31 @@ class CompareViewModel @Inject constructor(
     settings: UserSettingsRepository,
 ) : ViewModel() {
 
-    val uiState: StateFlow<CompareUiState> = combine(basketRepository.observeBasket(), settings.observeDistrictId()) { b, d -> b to d }
-        .flatMapLatest { (basket, district) ->
-            prices.observeResolvedPrices(district, basket.map { it.canonicalId }.toSet()).map { resolved ->
+    val uiState: StateFlow<CompareUiState> = combine(
+        basketRepository.observeBasket(),
+        settings.observeProfile(),
+    ) { basket, profile -> basket to profile }
+        .flatMapLatest { (basket, profile) ->
+            prices.observeResolvedPrices(profile.location.districtId, basket.map { it.canonicalId }.toSet()).map { resolved ->
                 val lines = basket.mapNotNull { item -> catalog.product(item.canonicalId)?.let { BasketLine(it, item.qty) } }
-                val comparison = engine.compare(lines, resolved)
-                CompareUiState(loading = false, comparison = comparison, shareText = WhatsAppListFormatter.format(comparison))
+                if (lines.isEmpty()) {
+                    CompareUiState(
+                        loading = false,
+                        isEmptyBasket = true,
+                        isPilotLocation = profile.location.isPilot,
+                        comparison = null,
+                        shareText = null,
+                    )
+                } else {
+                    val comparison = engine.compare(lines, resolved)
+                    CompareUiState(
+                        loading = false,
+                        isEmptyBasket = false,
+                        isPilotLocation = profile.location.isPilot,
+                        comparison = comparison,
+                        shareText = WhatsAppListFormatter.format(comparison),
+                    )
+                }
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CompareUiState())

@@ -11,14 +11,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,6 +34,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -36,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,13 +53,21 @@ import com.mutfaksepeti.core.designsystem.component.FreshnessBadgeChip
 import com.mutfaksepeti.core.designsystem.component.PriceText
 import com.mutfaksepeti.core.designsystem.component.SectionHeader
 import com.mutfaksepeti.core.designsystem.format.formatQuantity
+import com.mutfaksepeti.core.domain.basket.QuantityStepper
 import com.mutfaksepeti.core.model.CanonicalProduct
+import com.mutfaksepeti.core.model.Category
 import java.util.Locale
 
 @Composable
 fun BasketRoute(modifier: Modifier = Modifier, viewModel: BasketViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    BasketScreen(state, onAdd = viewModel::add, onRemove = viewModel::remove, modifier = modifier)
+    BasketScreen(
+        state = state,
+        onAdd = viewModel::add,
+        onUpdateQty = viewModel::updateQty,
+        onRemove = viewModel::remove,
+        modifier = modifier,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,10 +75,17 @@ fun BasketRoute(modifier: Modifier = Modifier, viewModel: BasketViewModel = hilt
 fun BasketScreen(
     state: BasketUiState,
     onAdd: (CanonicalProduct) -> Unit,
+    onUpdateQty: (String, Long) -> Unit,
     onRemove: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showAdd by rememberSaveable { mutableStateOf(false) }
+    var editingProductId by rememberSaveable { mutableStateOf<String?>(null) }
+    val editingRow = remember(editingProductId, state.sections) {
+        editingProductId?.let { id ->
+            state.sections.asSequence().flatMap { it.second.asSequence() }.firstOrNull { it.product.id == id }
+        }
+    }
 
     Box(modifier.fillMaxSize()) {
         when {
@@ -88,7 +110,13 @@ fun BasketScreen(
                 }
                 state.sections.forEach { (category, rows) ->
                     item(key = "h_${category.id}") { SectionHeader(category.nameTr) }
-                    items(rows, key = { it.product.id }) { row -> BasketRow(row, onRemove) }
+                    items(rows, key = { it.product.id }) { row ->
+                        BasketRow(
+                            row = row,
+                            onEditQty = { editingProductId = row.product.id },
+                            onRemove = onRemove,
+                        )
+                    }
                 }
             }
         }
@@ -104,23 +132,48 @@ fun BasketScreen(
 
     if (showAdd) {
         ModalBottomSheet(onDismissRequest = { showAdd = false }) {
-            AddProductSheet(state.addable, onPick = { onAdd(it); showAdd = false })
+            AddProductSheet(
+                categories = state.categories,
+                products = state.addable,
+                onPick = { onAdd(it); showAdd = false },
+            )
+        }
+    }
+
+    if (editingRow != null) {
+        ModalBottomSheet(onDismissRequest = { editingProductId = null }) {
+            QuantityEditSheet(
+                row = editingRow,
+                onSave = { qty ->
+                    onUpdateQty(editingRow.product.id, qty)
+                    editingProductId = null
+                },
+            )
         }
     }
 }
 
 @Composable
-private fun BasketRow(row: BasketRowUi, onRemove: (String) -> Unit) {
+private fun BasketRow(
+    row: BasketRowUi,
+    onEditQty: () -> Unit,
+    onRemove: (String) -> Unit,
+) {
     ListItem(
+        modifier = Modifier.clickable(onClick = onEditQty),
         headlineContent = { Text(row.product.nameTr) },
         supportingContent = {
             val offer = row.cheapest
             val price = offer?.price
-            if (offer == null || price == null) {
-                Text(stringResource(R.string.basket_waiting_price), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(formatQuantity(row.product.baseUnit, row.qty))
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    formatQuantity(row.product.baseUnit, row.qty),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                if (offer == null || price == null) {
+                    Text(stringResource(R.string.basket_waiting_price), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         ChainChip(offer.chain)
                         FreshnessBadgeChip(price.badge, price.ageDays)
@@ -141,14 +194,66 @@ private fun BasketRow(row: BasketRowUi, onRemove: (String) -> Unit) {
 }
 
 @Composable
-private fun AddProductSheet(products: List<CanonicalProduct>, onPick: (CanonicalProduct) -> Unit) {
-    var query by remember { mutableStateOf("") }
-    val tr = remember { Locale.forLanguageTag("tr-TR") }
-    val filtered = remember(query, products) {
-        val q = query.trim().lowercase(tr)
-        if (q.isEmpty()) products else products.filter { q in it.nameTr.lowercase(tr) }
+private fun QuantityEditSheet(row: BasketRowUi, onSave: (Long) -> Unit) {
+    var qty by remember(row.product.id, row.qty) { mutableLongStateOf(row.qty) }
+    val minQty = remember(row.product) { QuantityStepper.minFor(row.product) }
+    val maxQty = remember(row.product) { QuantityStepper.maxFor(row.product) }
+
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(stringResource(R.string.basket_qty_edit_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(row.product.nameTr, style = MaterialTheme.typography.titleLarge)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            FilledTonalIconButton(
+                onClick = { qty = QuantityStepper.decrement(row.product, qty) },
+                enabled = qty > minQty,
+            ) {
+                Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.basket_qty_decrease))
+            }
+            Text(
+                formatQuantity(row.product.baseUnit, qty),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+            )
+            FilledTonalIconButton(
+                onClick = { qty = QuantityStepper.increment(row.product, qty) },
+                enabled = qty < maxQty,
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.basket_qty_increase))
+            }
+        }
+        Button(
+            onClick = { onSave(qty) },
+            modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+        ) {
+            Text(stringResource(R.string.action_save))
+        }
     }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+}
+
+@Composable
+private fun AddProductSheet(
+    categories: List<Category>,
+    products: List<CanonicalProduct>,
+    onPick: (CanonicalProduct) -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    var selectedCategoryId by remember { mutableStateOf<String?>(null) }
+    val tr = remember { Locale.forLanguageTag("tr-TR") }
+    val filtered = remember(query, selectedCategoryId, products) {
+        val q = query.trim().lowercase(tr)
+        products.filter { product ->
+            (selectedCategoryId == null || product.categoryId == selectedCategoryId) &&
+                (q.isEmpty() || q in product.nameTr.lowercase(tr))
+        }
+    }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
@@ -157,7 +262,23 @@ private fun AddProductSheet(products: List<CanonicalProduct>, onPick: (Canonical
             placeholder = { Text(stringResource(R.string.basket_search_hint)) },
             singleLine = true,
         )
-        LazyColumn(Modifier.fillMaxWidth().height(420.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                FilterChip(
+                    selected = selectedCategoryId == null,
+                    onClick = { selectedCategoryId = null },
+                    label = { Text(stringResource(R.string.onb_staples_all_categories)) },
+                )
+            }
+            items(categories, key = { it.id }) { cat ->
+                FilterChip(
+                    selected = selectedCategoryId == cat.id,
+                    onClick = { selectedCategoryId = if (selectedCategoryId == cat.id) null else cat.id },
+                    label = { Text(cat.nameTr) },
+                )
+            }
+        }
+        LazyColumn(Modifier.fillMaxWidth().height(400.dp)) {
             items(filtered, key = { it.id }) { product ->
                 ListItem(
                     headlineContent = { Text(product.nameTr) },
