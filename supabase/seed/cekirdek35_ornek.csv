@@ -1,0 +1,171 @@
+chain_id,canonical_id,label_tr,brand,pack_qty,price_try,source,regular_price_try,valid_from,valid_to,city_id,catalog_title,official_url,observed_on
+BIM,sunflower_oil,Ayçiçek yağı 5 L,,5000,"410,50",CATALOG,"482,50",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+A101,sunflower_oil,Ayçiçek yağı 5 L,,5000,"502,90",BASELINE,,,,,,,2026-12-01
+SOK,sunflower_oil,Ayçiçek yağı 5 L,,5000,"524,90",BASELINE,,,,,,,2026-12-01
+MIGROS,sunflower_oil,Ayçiçek yağı 5 L,,5000,"591,50",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,sunflower_oil,Ayçiçek yağı 5 L,,5000,"499,90",BASELINE,,,,,,,2026-12-01
+BIM,rice_baldo,Pirinç (baldo) 2 kg,,2000,"149,50",CATALOG,"175,50",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+A101,rice_baldo,Pirinç (baldo) 2 kg,,2000,"198,90",BASELINE,,,,,,,2026-12-01
+SOK,rice_baldo,Pirinç (baldo) 2 kg,,2000,"151,50",CATALOG,"177,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+MIGROS,rice_baldo,Pirinç (baldo) 2 kg,,2000,"218,50",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,rice_baldo,Pirinç (baldo) 2 kg,,2000,"190,90",BASELINE,,,,,,,2026-12-01
+BIM,bulgur_pilavlik,Pilavlık bulgur 2 kg,,2000,"103,90",BASELINE,,,,,,,2026-12-01
+A101,bulgur_pilavlik,Pilavlık bulgur 2 kg,,2000,"89,50",BASELINE,,,,,,,2026-12-01
+SOK,bulgur_pilavlik,Pilavlık bulgur 2 kg,,2000,"96,90",BASELINE,,,,,,,2026-12-01
+MIGROS,bulgur_pilavlik,Pilavlık bulgur 2 kg,,2000,"97,90",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,bulgur_pilavlik,Pilavlık bulgur 2 kg,,2000,"76,50",CATALOG,"89,50",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+BIM,pasta_spaghetti,Makarna (spagetti) 500 g,,500,"19,90",CATALOG,"23,50",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+A101,pasta_spaghetti,Makarna (spagetti) 500 g,,500,"22,90",BASELINE,,,,,,,2026-12-01
+SOK,pasta_spaghetti,Makarna (spagetti) 500 g,,500,"22,90",BASELINE,,,,,,,2026-12-01
+MIGROS,pasta_spaghetti,Makarna (spagetti) 500 g,,500,"27,90",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,pasta_spaghetti,Makarna (spagetti) 500 g,,500,"24,90",BASELINE,,,,,,,2026-12-01
+BIM,flour_wheat,Un 5 kg,,5000,"150,90",CATALOG,"176,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+A101,flour_wheat,Un 5 kg,,5000,"149,90",CATALOG,"175,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+SOK,flour_wheat,Un 5 kg,,5000,"169,90",BASELINE,,,,,,,2026-12-01
+MIGROS,flour_wheat,Un 5 kg,,5000,"194,50",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,flour_wheat,Un 5 kg,,5000,"185,90",BASELINE,,,,,,,2026-12-01
+BIM,sugar_granulated,Toz şeker 3 kg,,3000,"132,90",CATALOG,"155,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+A101,sugar_granulated,Toz şeker 3 kg,,3000,"145,50",BASELINE,,,,,,,2026-12-01
+SOK,sugar_granulated,Toz şeker 3 kg,,3000,"146,90",BASELINE,,,,,,,2026-12-01
+MIGROS,sugar_granulated,Toz şeker 3 kg,,3000,"149,90",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,sugar_granulated,Toz şeker 3 kg,,3000,"132,50",BASELINE,,,,,,,2026-12-01
+BIM,red_lentil,Kırmızı mercimek 1 kg,,1000,"87,50",BASELINE,,,,,,,2026-12-01
+A101,red_lentil,Kırmızı mercimek 1 kg,,1000,"79,50",BASELINE,,,,,,,2026-12-01
+SOK,red_lentil,Kırmızı mercimek 1 kg,,1000,"89,50",BASELINE,,,,,,,2026-12-01
+MIGROS,red_lentil,Kırmızı mercimek 1 kg,,1000,"95,50",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,red_lentil,Kırmızı mercimek 1 kg,,1000,"79,90",BASELINE,,,,,,,2026-12-01
+BIM,tomato_paste,"Domates salçası 1,65 kg",,1650,"135,90",CATALOG,"159,50",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+A101,tomato_paste,"Domates salçası 1,65 kg",,1650,"158,90",BASELINE,,,,,,,2026-12-01
+SOK,tomato_paste,"Domates salçası 1,65 kg",,1650,"158,90",BASELINE,,,,,,,2026-12-01
+MIGROS,tomato_paste,"Domates salçası 1,65 kg",,1650,"144,90",CATALOG,"169,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+TARIM_KREDI,tomato_paste,"Domates salçası 1,65 kg",,1650,"140,50",BASELINE,,,,,,,2026-12-01
+BIM,eggs_30,Yumurta (30'lu) 30'lu,,30,"180,90",BASELINE,,,,,,,2026-12-01
+A101,eggs_30,Yumurta (30'lu) 30'lu,,30,"198,90",BASELINE,,,,,,,2026-12-01
+SOK,eggs_30,Yumurta (30'lu) 30'lu,,30,"190,90",BASELINE,,,,,,,2026-12-01
+MIGROS,eggs_30,Yumurta (30'lu) 30'lu,,30,"214,90",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,eggs_30,Yumurta (30'lu) 30'lu,,30,"147,90",CATALOG,"173,50",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+BIM,white_cheese_full_fat,Beyaz peynir (tam yağlı) 1 kg,,1000,"345,50",BASELINE,,,,,,,2026-12-01
+A101,white_cheese_full_fat,Beyaz peynir (tam yağlı) 1 kg,,1000,"353,90",BASELINE,,,,,,,2026-12-01
+SOK,white_cheese_full_fat,Beyaz peynir (tam yağlı) 1 kg,,1000,"330,90",BASELINE,,,,,,,2026-12-01
+MIGROS,white_cheese_full_fat,Beyaz peynir (tam yağlı) 1 kg,,1000,"381,50",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,white_cheese_full_fat,Beyaz peynir (tam yağlı) 1 kg,,1000,"290,90",CATALOG,"341,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+BIM,kasar_cheese,Kaşar peyniri 500 g,,500,"286,90",BASELINE,,,,,,,2026-12-01
+A101,kasar_cheese,Kaşar peyniri 500 g,,500,"286,90",BASELINE,,,,,,,2026-12-01
+SOK,kasar_cheese,Kaşar peyniri 500 g,,500,"293,90",BASELINE,,,,,,,2026-12-01
+MIGROS,kasar_cheese,Kaşar peyniri 500 g,,500,"294,50",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,kasar_cheese,Kaşar peyniri 500 g,,500,"269,90",BASELINE,,,,,,,2026-12-01
+BIM,olives_black,Siyah zeytin 1 kg,,1000,"307,90",BASELINE,,,,,,,2026-12-01
+A101,olives_black,Siyah zeytin 1 kg,,1000,"231,90",CATALOG,"272,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+SOK,olives_black,Siyah zeytin 1 kg,,1000,"285,50",BASELINE,,,,,,,2026-12-01
+MIGROS,olives_black,Siyah zeytin 1 kg,,1000,"299,90",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,olives_black,Siyah zeytin 1 kg,,1000,"225,50",CATALOG,"264,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+BIM,butter,Tereyağı 500 g,,500,"278,90",CATALOG,"327,50",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+A101,butter,Tereyağı 500 g,,500,"320,90",BASELINE,,,,,,,2026-12-01
+SOK,butter,Tereyağı 500 g,,500,"305,90",BASELINE,,,,,,,2026-12-01
+MIGROS,butter,Tereyağı 500 g,,500,"338,90",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,butter,Tereyağı 500 g,,500,"338,50",BASELINE,,,,,,,2026-12-01
+BIM,milk_uht,Süt (uzun ömürlü) 1 L,,1000,"49,90",BASELINE,,,,,,,2026-12-01
+A101,milk_uht,Süt (uzun ömürlü) 1 L,,1000,"46,50",BASELINE,,,,,,,2026-12-01
+SOK,milk_uht,Süt (uzun ömürlü) 1 L,,1000,"47,90",BASELINE,,,,,,,2026-12-01
+MIGROS,milk_uht,Süt (uzun ömürlü) 1 L,,1000,"57,90",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,milk_uht,Süt (uzun ömürlü) 1 L,,1000,"44,90",BASELINE,,,,,,,2026-12-01
+BIM,yogurt_plain,Yoğurt 2 kg,,2000,"107,90",BASELINE,,,,,,,2026-12-01
+A101,yogurt_plain,Yoğurt 2 kg,,2000,"117,90",BASELINE,,,,,,,2026-12-01
+SOK,yogurt_plain,Yoğurt 2 kg,,2000,"125,50",BASELINE,,,,,,,2026-12-01
+MIGROS,yogurt_plain,Yoğurt 2 kg,,2000,"137,90",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,yogurt_plain,Yoğurt 2 kg,,2000,"122,90",BASELINE,,,,,,,2026-12-01
+BIM,minced_beef,Dana kıyma 1 kg,,1000,"902,50",BASELINE,,,,,,,2026-12-01
+A101,minced_beef,Dana kıyma 1 kg,,1000,"819,90",BASELINE,,,,,,,2026-12-01
+SOK,minced_beef,Dana kıyma 1 kg,,1000,"839,90",BASELINE,,,,,,,2026-12-01
+MIGROS,minced_beef,Dana kıyma 1 kg,,1000,"922,90",BASELINE,,,,,,,2026-12-01
+BIM,chicken_breast,Tavuk göğsü 1 kg,,1000,"243,50",CATALOG,"285,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+A101,chicken_breast,Tavuk göğsü 1 kg,,1000,"281,50",BASELINE,,,,,,,2026-12-01
+SOK,chicken_breast,Tavuk göğsü 1 kg,,1000,"266,90",BASELINE,,,,,,,2026-12-01
+MIGROS,chicken_breast,Tavuk göğsü 1 kg,,1000,"310,90",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,chicken_breast,Tavuk göğsü 1 kg,,1000,"297,90",BASELINE,,,,,,,2026-12-01
+BIM,potato,Patates 1 kg,,1000,"24,90",BASELINE,,,,,,,2026-12-01
+A101,potato,Patates 1 kg,,1000,"22,90",CATALOG,"26,50",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+SOK,potato,Patates 1 kg,,1000,"25,50",BASELINE,,,,,,,2026-12-01
+MIGROS,potato,Patates 1 kg,,1000,"26,90",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,potato,Patates 1 kg,,1000,"25,90",BASELINE,,,,,,,2026-12-01
+BIM,onion,Kuru soğan 1 kg,,1000,"19,90",BASELINE,,,,,,,2026-12-01
+A101,onion,Kuru soğan 1 kg,,1000,"20,90",BASELINE,,,,,,,2026-12-01
+SOK,onion,Kuru soğan 1 kg,,1000,"21,50",BASELINE,,,,,,,2026-12-01
+MIGROS,onion,Kuru soğan 1 kg,,1000,"20,90",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,onion,Kuru soğan 1 kg,,1000,"17,50",BASELINE,,,,,,,2026-12-01
+BIM,tomato,Domates 1 kg,,1000,"44,90",BASELINE,,,,,,,2026-12-01
+A101,tomato,Domates 1 kg,,1000,"40,90",BASELINE,,,,,,,2026-12-01
+SOK,tomato,Domates 1 kg,,1000,"46,50",BASELINE,,,,,,,2026-12-01
+MIGROS,tomato,Domates 1 kg,,1000,"46,90",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,tomato,Domates 1 kg,,1000,"33,90",CATALOG,"39,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+BIM,black_tea,Siyah çay (dökme) 1 kg,,1000,"283,90",CATALOG,"333,50",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+A101,black_tea,Siyah çay (dökme) 1 kg,,1000,"335,50",BASELINE,,,,,,,2026-12-01
+SOK,black_tea,Siyah çay (dökme) 1 kg,,1000,"367,90",BASELINE,,,,,,,2026-12-01
+MIGROS,black_tea,Siyah çay (dökme) 1 kg,,1000,"316,50",CATALOG,"371,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+TARIM_KREDI,black_tea,Siyah çay (dökme) 1 kg,,1000,"335,50",BASELINE,,,,,,,2026-12-01
+BIM,laundry_powder,Toz çamaşır deterjanı 6 kg,,6000,"395,90",BASELINE,,,,,,,2026-12-01
+A101,laundry_powder,Toz çamaşır deterjanı 6 kg,,6000,"441,50",BASELINE,,,,,,,2026-12-01
+SOK,laundry_powder,Toz çamaşır deterjanı 6 kg,,6000,"451,90",BASELINE,,,,,,,2026-12-01
+MIGROS,laundry_powder,Toz çamaşır deterjanı 6 kg,,6000,"454,90",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,laundry_powder,Toz çamaşır deterjanı 6 kg,,6000,"392,90",BASELINE,,,,,,,2026-12-01
+BIM,dishwasher_tabs,Bulaşık makinesi tableti 60'lı,,60,"410,90",BASELINE,,,,,,,2026-12-01
+A101,dishwasher_tabs,Bulaşık makinesi tableti 60'lı,,60,"374,90",BASELINE,,,,,,,2026-12-01
+SOK,dishwasher_tabs,Bulaşık makinesi tableti 60'lı,,60,"387,90",BASELINE,,,,,,,2026-12-01
+MIGROS,dishwasher_tabs,Bulaşık makinesi tableti 60'lı,,60,"425,90",BASELINE,,,,,,,2026-12-01
+BIM,toilet_paper,Tuvalet kâğıdı 32'li,,32,"243,90",CATALOG,"286,50",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+A101,toilet_paper,Tuvalet kâğıdı 32'li,,32,"285,90",BASELINE,,,,,,,2026-12-01
+SOK,toilet_paper,Tuvalet kâğıdı 32'li,,32,"280,90",BASELINE,,,,,,,2026-12-01
+MIGROS,toilet_paper,Tuvalet kâğıdı 32'li,,32,"258,90",CATALOG,"303,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+TARIM_KREDI,toilet_paper,Tuvalet kâğıdı 32'li,,32,"220,50",CATALOG,"258,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+BIM,paper_towel,Kâğıt havlu 12'li,,12,"199,50",BASELINE,,,,,,,2026-12-01
+A101,paper_towel,Kâğıt havlu 12'li,,12,"181,90",CATALOG,"213,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+SOK,paper_towel,Kâğıt havlu 12'li,,12,"221,90",BASELINE,,,,,,,2026-12-01
+MIGROS,paper_towel,Kâğıt havlu 12'li,,12,"223,90",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,paper_towel,Kâğıt havlu 12'li,,12,"202,90",BASELINE,,,,,,,2026-12-01
+BIM,olive_oil,Zeytinyağı 1 L,,1000,"451,50",BASELINE,,,,,,,2026-12-01
+A101,olive_oil,Zeytinyağı 1 L,,1000,"345,90",CATALOG,"406,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+SOK,olive_oil,Zeytinyağı 1 L,,1000,"436,50",BASELINE,,,,,,,2026-12-01
+MIGROS,olive_oil,Zeytinyağı 1 L,,1000,"457,50",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,olive_oil,Zeytinyağı 1 L,,1000,"399,90",BASELINE,,,,,,,2026-12-01
+BIM,chickpea_dry,Nohut 1 kg,,1000,"72,50",CATALOG,"84,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+A101,chickpea_dry,Nohut 1 kg,,1000,"82,90",BASELINE,,,,,,,2026-12-01
+SOK,chickpea_dry,Nohut 1 kg,,1000,"89,90",BASELINE,,,,,,,2026-12-01
+MIGROS,chickpea_dry,Nohut 1 kg,,1000,"94,90",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,chickpea_dry,Nohut 1 kg,,1000,"92,50",BASELINE,,,,,,,2026-12-01
+BIM,dry_beans,Kuru fasulye 1 kg,,1000,"100,90",BASELINE,,,,,,,2026-12-01
+A101,dry_beans,Kuru fasulye 1 kg,,1000,"85,90",CATALOG,"100,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+SOK,dry_beans,Kuru fasulye 1 kg,,1000,"105,90",BASELINE,,,,,,,2026-12-01
+MIGROS,dry_beans,Kuru fasulye 1 kg,,1000,"117,50",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,dry_beans,Kuru fasulye 1 kg,,1000,"112,90",BASELINE,,,,,,,2026-12-01
+BIM,cucumber,Salatalık 1 kg,,1000,"39,90",BASELINE,,,,,,,2026-12-01
+A101,cucumber,Salatalık 1 kg,,1000,"32,90",CATALOG,"38,50",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+SOK,cucumber,Salatalık 1 kg,,1000,"40,50",BASELINE,,,,,,,2026-12-01
+MIGROS,cucumber,Salatalık 1 kg,,1000,"44,50",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,cucumber,Salatalık 1 kg,,1000,"40,50",BASELINE,,,,,,,2026-12-01
+BIM,lemon,Limon 1 kg,,1000,"44,50",BASELINE,,,,,,,2026-12-01
+A101,lemon,Limon 1 kg,,1000,"46,90",BASELINE,,,,,,,2026-12-01
+SOK,lemon,Limon 1 kg,,1000,"47,90",BASELINE,,,,,,,2026-12-01
+MIGROS,lemon,Limon 1 kg,,1000,"51,90",BASELINE,,,,,,,2026-12-01
+BIM,apple,Elma 1 kg,,1000,"40,50",BASELINE,,,,,,,2026-12-01
+A101,apple,Elma 1 kg,,1000,"40,90",BASELINE,,,,,,,2026-12-01
+SOK,apple,Elma 1 kg,,1000,"40,90",BASELINE,,,,,,,2026-12-01
+MIGROS,apple,Elma 1 kg,,1000,"39,90",CATALOG,"46,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+TARIM_KREDI,apple,Elma 1 kg,,1000,"44,50",BASELINE,,,,,,,2026-12-01
+BIM,banana,Muz 1 kg,,1000,"92,90",BASELINE,,,,,,,2026-12-01
+A101,banana,Muz 1 kg,,1000,"84,50",BASELINE,,,,,,,2026-12-01
+SOK,banana,Muz 1 kg,,1000,"92,90",BASELINE,,,,,,,2026-12-01
+MIGROS,banana,Muz 1 kg,,1000,"90,90",BASELINE,,,,,,,2026-12-01
+BIM,dish_liquid,"Elde bulaşık deterjanı 1,5 L",,1500,"101,90",BASELINE,,,,,,,2026-12-01
+A101,dish_liquid,"Elde bulaşık deterjanı 1,5 L",,1500,"102,90",BASELINE,,,,,,,2026-12-01
+SOK,dish_liquid,"Elde bulaşık deterjanı 1,5 L",,1500,"106,90",BASELINE,,,,,,,2026-12-01
+MIGROS,dish_liquid,"Elde bulaşık deterjanı 1,5 L",,1500,"90,90",CATALOG,"106,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+TARIM_KREDI,dish_liquid,"Elde bulaşık deterjanı 1,5 L",,1500,"98,50",BASELINE,,,,,,,2026-12-01
+BIM,softener,Yumuşatıcı 3 L,,3000,"136,90",CATALOG,"160,90",2026-12-01,2026-12-07,,Haftanın Aktüel Ürünleri (ÖRNEK),,2026-12-01
+A101,softener,Yumuşatıcı 3 L,,3000,"148,90",BASELINE,,,,,,,2026-12-01
+SOK,softener,Yumuşatıcı 3 L,,3000,"149,90",BASELINE,,,,,,,2026-12-01
+MIGROS,softener,Yumuşatıcı 3 L,,3000,"184,90",BASELINE,,,,,,,2026-12-01
+TARIM_KREDI,softener,Yumuşatıcı 3 L,,3000,"164,90",BASELINE,,,,,,,2026-12-01
+BIM,diapers_size4,Bebek bezi (4 numara) 60'lı,,60,"553,90",BASELINE,,,,,,,2026-12-01
+A101,diapers_size4,Bebek bezi (4 numara) 60'lı,,60,"519,50",BASELINE,,,,,,,2026-12-01
+SOK,diapers_size4,Bebek bezi (4 numara) 60'lı,,60,"531,90",BASELINE,,,,,,,2026-12-01
+MIGROS,diapers_size4,Bebek bezi (4 numara) 60'lı,,60,"629,90",BASELINE,,,,,,,2026-12-01

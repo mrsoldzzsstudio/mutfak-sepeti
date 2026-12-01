@@ -1,0 +1,33 @@
+# Task Board
+
+Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE`. Owner: `agent` or `PO` (product owner).
+
+## G1 — Specs
+| ID | Task | Owner | Status |
+|---|---|---|---|
+| G1-01 | Create `.agents/` structure, plan, decision log | agent | DONE |
+| G1-02 | ADRs 0001–0006 | agent | DONE |
+| G1-03 | Data model, resolver, basket engine spec | agent | DONE |
+| G1-04 | Canonical staples catalog seed v1 (118 items, 25 onboarding defaults) | agent | DONE |
+| G1-05 | Turkish copy deck + Play listing draft | agent | DONE |
+| G1-06 | Review & approve G1 | PO | DONE |
+| G1-07 | Answer open questions Q1–Q4 in `plan.md` | PO | DONE (→ D7–D10) |
+
+## G2 — Scaffolding
+| ID | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| G2-00 | TÜBİTAK BİLGEM data-access letter (`docs/tubitak_data_request_tr.md`) | agent | DONE | Non-blocking (D10). PO to sign & send |
+| G2-01 | Gradle multi-module skeleton with version catalog | agent | DONE | 9 modules, `gradle/libs.versions.toml`. Convention plugins deferred: per-module blocks are short, revisit at G3 |
+| G2-02 | `:core:designsystem`: M3 theme, `Kurus` tr-TR formatting (kuruş→₺) | agent | DONE | Turkish casing/glyph check on device is part of G3 QA |
+| G2-03 | Navigation shell: 4 bottom tabs (Sepetim · Karşılaştır · Aktüel · Fiş Tara) | agent | DONE | Onboarding graph + paywall/settings sheets → G3/G4 |
+| G2-04 | `values/strings.xml` generated from copy deck | agent | DONE | `tools/gen_strings.py`, 136 strings |
+| G2-05 | Supabase migrations for data-model tables + RLS + price resolver | agent | DONE | 0001–0003; validated on Postgres 17 |
+| G2-06 | Seed: chains, pilot cities/districts, categories, 118 canonical staples | agent | DONE | `tools/gen_seed.py` → `supabase/seed.sql` |
+| G2-06b | "Çekirdek 35" CSV import (`import_seed_prices`, `scripts/import_cekirdek35.sh`) | agent | DONE | Migration 0004; Turkish formats, dry-run, idempotent, Turkish reject reasons |
+| G2-07 | Repository interfaces + demo implementations (fictional prices, banner) | agent | DONE | Supabase/Room implementations → G3 |
+| G2-08 | CI: build, unit tests, lint, SQL suite; signed AAB → Play Internal | agent | DONE | Not run on GitHub yet (no remote); needs secrets listed in `release.yml` |
+| G2-09 | Register domain `mutfaksepeti.com(.tr)`, Play developer account (Personal, D8) | PO | TODO | |
+| G2-10 | TÜRKPATENT trademark search "Mutfak Sepeti" (class 9, 35) | PO | TODO | |
+
+## G3–G6
+Broken down into tasks when each gate is approved (see `plan.md`).

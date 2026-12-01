@@ -1,0 +1,23 @@
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing & secrets (never commit)
+*.jks
+*.keystore
+keystore.properties
+play-service-account*.json
+.env
+supabase/.env
+supabase/.temp/
+supabase/.branches/
+
+# OS
+.DS_Store

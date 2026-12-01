@@ -1,0 +1,28 @@
+# Supabase CLI config (local dev). Production project is created in an EU region (ADR-0002).
+project_id = "mutfak-sepeti"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+enabled = true
+site_url = "https://mutfaksepeti.com"
+enable_signup = true
+
+[auth.external.google]
+# Credential Manager / Sign in with Google (G3). Client id/secret via env, never committed.
+enabled = false
+client_id = "env(SUPABASE_AUTH_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_GOOGLE_SECRET)"
