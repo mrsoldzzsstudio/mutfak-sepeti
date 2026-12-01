@@ -6,8 +6,8 @@
 - **Category:** `Shopping` (Alışveriş)
 - **Tags:** Market, Alışveriş listesi, Fiyat karşılaştırma, Tasarruf
 - **Content Rating (IARC):** `3+ / Everyone` (no UGC chat, no ads, no gambling)
-- **Privacy Policy URL:** `https://mutfaksepeti.com/gizlilik-politikasi` (host `docs/legal/gizlilik-politikasi.html`)
-- **Account / Data Deletion URL:** `https://mutfaksepeti.com/veri-silme` (host `docs/legal/veri-silme.html`)
+- **Privacy Policy URL:** `https://mrsoldzzsstudio.github.io/mutfak-sepeti/gizlilik-politikasi.html` (host `docs/legal/gizlilik-politikasi.html`)
+- **Account / Data Deletion URL:** `https://mrsoldzzsstudio.github.io/mutfak-sepeti/veri-silme.html` (host `docs/legal/veri-silme.html`)
 
 ### App Name (29 / 30 chars)
 ```text

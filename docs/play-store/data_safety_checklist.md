@@ -20,7 +20,7 @@ Exact answers for the **App content ▸ Data safety** form, matched to our actua
 - **Is all of the user data collected by your app encrypted in transit?** → **Yes** (HTTPS/TLS 1.2+ for Supabase and RevenueCat).
 - **Which of the following methods of account creation does your app support?** → **My app does not allow users to create an account** *(until G6/post-MVP Sign in with Google is turned on; update this answer when Google Auth is enabled).*
 - **Do you provide a way for users to request that their data is deleted?** → **Yes**
-  - **Delete data URL:** `https://mutfaksepeti.com/veri-silme`
+  - **Delete data URL:** `https://mrsoldzzsstudio.github.io/mutfak-sepeti/veri-silme.html`
   - **In-app deletion path:** `Ayarlar > Tüm verilerimi sil` (wipes Room + DataStore + calls `delete_my_user_data()`).
 
 ### Data Types Collected
@@ -44,5 +44,5 @@ Exact answers for the **App content ▸ Data safety** form, matched to our actua
 
 ## 3. Pre-Submission Sanity Checks
 1. Verify `app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml` contains ONLY `INTERNET` and `com.android.vending.BILLING` (plus AndroidX dynamic receiver permission).
-2. Confirm `gizlilik-politikasi.html`, `kullanim-kosullari.html`, and `veri-silme.html` return HTTP `200 OK` over HTTPS on `mutfaksepeti.com` before clicking **Submit for review**.
+2. Confirm `gizlilik-politikasi.html`, `kullanim-kosullari.html`, and `veri-silme.html` return HTTP `200 OK` over HTTPS at `https://mrsoldzzsstudio.github.io/mutfak-sepeti` before clicking **Submit for review**.
 3. If you add Firebase Crashlytics or FCM push notifications later (for Aktüel push alerts), update this checklist to declare Crash logs / FCM registration token before shipping that release.

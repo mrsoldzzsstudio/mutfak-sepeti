@@ -18,7 +18,7 @@ sql_paths = ["./seed.sql"]
 
 [auth]
 enabled = true
-site_url = "https://mutfaksepeti.com"
+site_url = "https://mrsoldzzsstudio.github.io/mutfak-sepeti"
 enable_signup = true
 
 [auth.external.google]

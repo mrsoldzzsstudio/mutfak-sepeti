@@ -10,7 +10,7 @@ import com.mutfaksepeti.core.domain.text.TurkishSuffix
  */
 object WhatsAppListFormatter {
 
-    const val SHARE_URL = "https://mutfaksepeti.com/indir"
+    const val SHARE_URL = "https://play.google.com/store/apps/details?id=com.mutfaksepeti.app"
 
     fun format(comparison: BasketComparison): String? {
         val cheapest = comparison.cheapest ?: return null

@@ -69,8 +69,8 @@ data class EntitlementStatus(
 
 /** Canonical legal and Play Console management URLs hosted from `docs/legal/`. */
 object LegalLinks {
-    const val PRIVACY_POLICY_URL = "https://mutfaksepeti.com/gizlilik-politikasi"
-    const val TERMS_URL = "https://mutfaksepeti.com/kullanim-kosullari"
-    const val DATA_DELETION_URL = "https://mutfaksepeti.com/veri-silme"
+    const val PRIVACY_POLICY_URL = "https://mrsoldzzsstudio.github.io/mutfak-sepeti/gizlilik-politikasi.html"
+    const val TERMS_URL = "https://mrsoldzzsstudio.github.io/mutfak-sepeti/kullanim-kosullari.html"
+    const val DATA_DELETION_URL = "https://mrsoldzzsstudio.github.io/mutfak-sepeti/veri-silme.html"
     const val PLAY_SUBSCRIPTIONS_URL = "https://play.google.com/store/account/subscriptions?package=com.mutfaksepeti.app"
 }
