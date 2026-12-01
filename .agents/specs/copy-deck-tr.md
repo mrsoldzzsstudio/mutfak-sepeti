@@ -270,4 +270,32 @@ _Mutfak Sepeti ile hesaplandı_ 👉 {deeplink}
 | sync_refreshing | Fiyatlar güncelleniyor… |
 | sync_refresh_cta | Yenile |
 
+## 15. G4 Receipt OCR & Benim Enflasyonum Additions
+| key | tr |
+|---|---|
+| receipt_demo_sample_cta | Örnek fişle dene |
+| receipt_pii_stripped | Kişisel bilgiler telefonunda temizlendi (%1$d alan gizlendi). |
+| receipt_pii_clean | Kişisel bilgi tespit edilmedi. Sadece ürün ve fiyatlar okundu. |
+| receipt_chain_select | Market seç |
+| receipt_chain_unknown | Market seçilmedi |
+| receipt_line_check_needed | Kontrol et |
+| receipt_line_unmatched | Ürün eşleştir |
+| receipt_line_edit_title | Satırı düzenle |
+| receipt_line_price_label | Fiyat (₺) |
+| receipt_line_product_label | Eşleşen ürün |
+| receipt_line_no_product | Eşleştirme yok (sadece harcamaya ekle) |
+| receipt_save_local_cta | Kişisel harcamama kaydet |
+| receipt_saved_local_thanks | Fişin kişisel harcamana kaydedildi (%1$d ürün). |
+| receipt_saved_offline_thanks | Fişin kaydedildi. İnternet gelince isimsiz fiyatlar güncellenecek. |
+| receipt_history_header | Son fişlerin |
+| receipt_history_item_count | %1$d ürün |
+| receipt_delete | Fişi sil |
+| receipt_scanner_unavailable | Belge tarayıcı bu cihazda kullanılamıyor. Galeriden seçerek devam edebilirsin. |
+| inflation_need_more_data | Aynı ürünleri farklı günlerde taradıkça kişisel enflasyonun burada hesaplanacak. |
+| inflation_basket_down | Sabit sepetin başladığından beri %1$s ucuzladı |
+| inflation_basket_flat | Sabit sepetin başladığından beri aynı kaldı |
+| inflation_items_header | Fiyatı en çok değişenler |
+| inflation_price_transition | %1$s → %2$s |
+| inflation_receipt_count | %1$d fiş kaydedildi |
+
 > **Suffix rule:** never put a Turkish case suffix right after a `%s` placeholder in a resource string (e.g. `%1$s'te`). The right form depends on the word (BİM'de / ŞOK'ta). Either reword the string, or build the word in code with `TurkishSuffix` (`:core:domain`).

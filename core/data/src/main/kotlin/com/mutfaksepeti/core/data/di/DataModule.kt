@@ -13,19 +13,24 @@ import com.mutfaksepeti.core.data.demo.SeedCatalogRepository
 import com.mutfaksepeti.core.data.local.BasketDao
 import com.mutfaksepeti.core.data.local.DataStoreUserSettingsRepository
 import com.mutfaksepeti.core.data.local.MutfakSepetiDatabase
+import com.mutfaksepeti.core.data.local.ReceiptDao
 import com.mutfaksepeti.core.data.local.ResolvedPriceDao
 import com.mutfaksepeti.core.data.remote.SupabaseConfig
 import com.mutfaksepeti.core.data.remote.SupabasePriceRemoteDataSource
+import com.mutfaksepeti.core.data.remote.SupabaseReceiptContributionRemoteDataSource
 import com.mutfaksepeti.core.data.repository.OfflineFirstAktuelRepository
 import com.mutfaksepeti.core.data.repository.OfflineFirstPriceRepository
+import com.mutfaksepeti.core.data.repository.OfflineFirstReceiptRepository
 import com.mutfaksepeti.core.data.repository.RoomBasketRepository
 import com.mutfaksepeti.core.data.repository.SeedLocationRepository
 import com.mutfaksepeti.core.domain.basket.BasketEngine
+import com.mutfaksepeti.core.domain.receipt.TurkishReceiptParser
 import com.mutfaksepeti.core.domain.repository.AktuelRepository
 import com.mutfaksepeti.core.domain.repository.BasketRepository
 import com.mutfaksepeti.core.domain.repository.CatalogRepository
 import com.mutfaksepeti.core.domain.repository.LocationRepository
 import com.mutfaksepeti.core.domain.repository.PriceRepository
+import com.mutfaksepeti.core.domain.repository.ReceiptRepository
 import com.mutfaksepeti.core.domain.repository.UserSettingsRepository
 import dagger.Binds
 import dagger.Module
@@ -89,6 +94,13 @@ abstract class DataModule {
         fun resolvedPriceDao(db: MutfakSepetiDatabase): ResolvedPriceDao = db.resolvedPriceDao()
 
         @Provides @Singleton
+        fun receiptDao(db: MutfakSepetiDatabase): ReceiptDao = db.receiptDao()
+
+        @Provides @Singleton
+        fun receiptParser(catalog: CatalogRepository): TurkishReceiptParser =
+            TurkishReceiptParser(catalog.products())
+
+        @Provides @Singleton
         fun preferencesDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
             PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("mutfak_sepeti_prefs") }
 
@@ -118,5 +130,19 @@ abstract class DataModule {
         } else {
             demo
         }
+
+        @Provides @Singleton
+        fun receiptRepository(
+            config: SupabaseConfig,
+            client: SupabaseClient?,
+            receiptDao: ReceiptDao,
+            priceRepository: PriceRepository,
+        ): ReceiptRepository = OfflineFirstReceiptRepository(
+            receiptDao = receiptDao,
+            remote = if (config.isConfigured && client != null) {
+                SupabaseReceiptContributionRemoteDataSource(client)
+            } else null,
+            priceRepository = priceRepository,
+        )
     }
 }

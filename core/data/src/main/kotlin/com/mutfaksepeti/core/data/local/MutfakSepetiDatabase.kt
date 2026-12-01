@@ -7,13 +7,16 @@ import androidx.room.RoomDatabase
     entities = [
         BasketItemEntity::class,
         ResolvedPriceEntity::class,
+        ReceiptEntity::class,
+        ReceiptLineEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class MutfakSepetiDatabase : RoomDatabase() {
     abstract fun basketDao(): BasketDao
     abstract fun resolvedPriceDao(): ResolvedPriceDao
+    abstract fun receiptDao(): ReceiptDao
 
     companion object {
         const val DB_NAME = "mutfak_sepeti.db"

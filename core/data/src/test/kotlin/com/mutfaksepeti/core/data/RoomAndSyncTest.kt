@@ -232,4 +232,64 @@ class RoomAndSyncTest {
         assertEquals("Kadıköy, İstanbul", repo.toUserLocation("istanbul-kadikoy")?.label)
         assertEquals("Muratpaşa, Antalya", repo.toUserLocation("antalya-muratpasa")?.label)
     }
+
+    @Test
+    fun receiptRepositorySavesToRoomAndContributesAnonymizedPricesOnly() = runTest {
+        val submitted = mutableListOf<com.mutfaksepeti.core.data.remote.AnonymizedPriceItem>()
+        var failNetwork = false
+        val fakeRemote = object : com.mutfaksepeti.core.data.remote.ReceiptContributionRemoteDataSource {
+            override suspend fun submitPrices(
+                chainId: String,
+                districtId: String,
+                observedOn: String,
+                items: List<com.mutfaksepeti.core.data.remote.AnonymizedPriceItem>,
+            ): com.mutfaksepeti.core.data.remote.ReceiptContributionResultDto {
+                if (failNetwork) throw IOException("Offline")
+                submitted += items
+                return com.mutfaksepeti.core.data.remote.ReceiptContributionResultDto(acceptedCount = items.size)
+            }
+        }
+        val demoPrices = com.mutfaksepeti.core.data.demo.DemoPriceRepository()
+        val repo = com.mutfaksepeti.core.data.repository.OfflineFirstReceiptRepository(
+            receiptDao = db.receiptDao(),
+            remote = fakeRemote,
+            priceRepository = demoPrices,
+        )
+
+        val receipt = com.mutfaksepeti.core.model.SavedReceipt(
+            id = "rec-1",
+            chain = Chain.BIM,
+            districtId = "istanbul-kadikoy",
+            purchasedDate = "2026-12-01",
+            total = Kurus(52_440L),
+            inputType = com.mutfaksepeti.core.model.ReceiptInputType.SCAN,
+            syncStatus = com.mutfaksepeti.core.model.ReceiptSyncStatus.LOCAL_ONLY,
+            contributedCount = 0,
+            lines = listOf(
+                com.mutfaksepeti.core.model.SavedReceiptLine(0, "rec-1", "Ayçiçek yağı 5 L", "sunflower_oil", 5000L, Kurus(48_990L), Kurus(48_990L)),
+                com.mutfaksepeti.core.model.SavedReceiptLine(0, "rec-1", "İthal sos", null, 1L, Kurus(3_450L), Kurus(3_450L)),
+            ),
+        )
+
+        val outcome = repo.saveReceipt(receipt, contributeToCommunity = true).getOrThrow()
+        assertEquals(2, outcome.savedLinesCount)
+        assertEquals(1, outcome.contributedCount) // only matched canonical item sent
+        assertEquals(com.mutfaksepeti.core.model.ReceiptSyncStatus.SYNCED, outcome.syncStatus)
+        assertEquals(1, submitted.size)
+        assertEquals("sunflower_oil", submitted.single().canonicalId)
+
+        val stored = repo.observeReceipts().first()
+        assertEquals(1, stored.size)
+        assertEquals(2, stored.single().lines.size)
+
+        // Offline contribution falls back to PENDING_SYNC without losing local Room receipt
+        failNetwork = true
+        val offlineReceipt = receipt.copy(id = "rec-2", purchasedDate = "2026-12-02")
+        val offlineOutcome = repo.saveReceipt(offlineReceipt, contributeToCommunity = true).getOrThrow()
+        assertEquals(com.mutfaksepeti.core.model.ReceiptSyncStatus.PENDING_SYNC, offlineOutcome.syncStatus)
+        assertEquals(2, repo.observeReceipts().first().size)
+
+        repo.deleteReceipt("rec-2")
+        assertEquals(1, repo.observeReceipts().first().size)
+    }
 }

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- G3: Supabase sync. No camera/media/location permissions by design (ADR-0005). -->
+    <!-- Strictly INTERNET-only: zero camera, media, storage, location, or telemetry network-state permissions (ADR-0005). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
     <application
         android:name=".MutfakSepetiApplication"

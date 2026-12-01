@@ -41,5 +41,16 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE`. Owner: `agent` or `PO` (
 | G3-07 | Interactive `Aktüel` (basket/all toggle, chain filter, discount % badge, one-tap `Sepete ekle`) + clean `Fiş Tara` (permission-minimal) | agent | DONE | `INTERNET` permission only in merged manifest |
 | G3-08 | Unit tests (Room/sync/DataStore, Onboarding, QuantityStepper) + `assembleDebug test lintDebug` | agent | DONE | 22 unit tests passing, 0 lint errors |
 
-## G4–G6
+## G4 — Fiş Tara (On-Device OCR, Turkish Parsers, PII Stripping) & Benim Enflasyonum
+| ID | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| G4-01 | Pure-Kotlin `PiiSanitizer` (KVKK redaction of PANs, TCKN/VKN, IBAN, phone, email, loyalty IDs, ETTN, POS/cashier) | agent | DONE | 2 unit tests passing |
+| G4-02 | Pure-Kotlin `TurkishTextNormalizer`, `TurkishReceiptParser` (all 5 chains + e-Arşiv), `CanonicalProductMatcher` (118 staples + confidence) | agent | DONE | 6 unit tests covering BİM, A101, ŞOK, Migros, Tarım Kredi + e-Arşiv |
+| G4-03 | `PersonalInflationCalculator` (`Benim Enflasyonum` monthly spend + pack-normalized multi-date price index) | agent | DONE | 2 unit tests passing |
+| G4-04 | Room v2 (`receipt`, `receipt_line`) + Supabase migration `0005` (`submit_anonymized_receipt_prices` RPC with ±35% outlier gate) | agent | DONE | Validated on Postgres 17 + Robolectric Room test |
+| G4-05 | Zero-permission capture (ML Kit Document Scanner, Photo Picker, SAF `OpenDocument` PDF) + 100% on-device OCR (`MlKitReceiptOcrEngine` + `PdfRenderer` + 2-column row reconstruction) | agent | DONE | Transitive `ACCESS_NETWORK_STATE` removed via `tools:node="remove"` |
+| G4-06 | Confirm-before-save review UI (line edit sheet, KVKK PII banner & consent checkbox, demo fallback) + `Benim Enflasyonum` dashboard + receipt history | agent | DONE | 2 unit tests in `ReceiptViewModelTest` |
+| G4-07 | Full verification (`assembleDebug test lintDebug`, merged manifest audit) | agent | DONE | 35 unit tests passing, 0 lint errors, strictly `INTERNET`-only manifest |
+
+## G5–G6
 Broken down into tasks when each gate is approved (see `plan.md`).

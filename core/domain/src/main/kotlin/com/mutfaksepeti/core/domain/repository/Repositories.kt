@@ -6,7 +6,9 @@ import com.mutfaksepeti.core.model.CanonicalProduct
 import com.mutfaksepeti.core.model.Category
 import com.mutfaksepeti.core.model.City
 import com.mutfaksepeti.core.model.District
+import com.mutfaksepeti.core.model.ReceiptSaveOutcome
 import com.mutfaksepeti.core.model.ResolvedPrice
+import com.mutfaksepeti.core.model.SavedReceipt
 import com.mutfaksepeti.core.model.SyncState
 import com.mutfaksepeti.core.model.UserLocation
 import com.mutfaksepeti.core.model.UserProfile
@@ -68,4 +70,11 @@ interface UserSettingsRepository {
     suspend fun updateLocation(location: UserLocation)
     /** True while Supabase keys are absent and the app runs on bundled demo data. */
     val isDemoData: Boolean
+}
+
+/** Local receipt history (Room) and optional anonymized community price contribution (ADR-0005). */
+interface ReceiptRepository {
+    fun observeReceipts(): Flow<List<SavedReceipt>>
+    suspend fun saveReceipt(receipt: SavedReceipt, contributeToCommunity: Boolean): Result<ReceiptSaveOutcome>
+    suspend fun deleteReceipt(receiptId: String)
 }

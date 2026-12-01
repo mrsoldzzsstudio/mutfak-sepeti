@@ -68,3 +68,28 @@ interface ResolvedPriceDao {
         if (rows.isNotEmpty()) insertAll(rows)
     }
 }
+
+@Dao
+interface ReceiptDao {
+    @Transaction
+    @Query("SELECT * FROM receipt ORDER BY purchasedDate DESC, createdAtMillis DESC")
+    fun observeAllWithLines(): Flow<List<ReceiptWithLines>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertReceipt(receipt: ReceiptEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertLines(lines: List<ReceiptLineEntity>)
+
+    @Transaction
+    suspend fun insertReceiptWithLines(receipt: ReceiptEntity, lines: List<ReceiptLineEntity>) {
+        insertReceipt(receipt)
+        if (lines.isNotEmpty()) insertLines(lines)
+    }
+
+    @Query("UPDATE receipt SET syncStatus = :status, contributedCount = :contributedCount WHERE id = :receiptId")
+    suspend fun updateSyncStatus(receiptId: String, status: String, contributedCount: Int)
+
+    @Query("DELETE FROM receipt WHERE id = :receiptId")
+    suspend fun deleteReceipt(receiptId: String)
+}

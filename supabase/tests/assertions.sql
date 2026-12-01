@@ -144,4 +144,36 @@ begin
 end $$;
 rollback;
 
+-- ── 6. Anonymized receipt contribution (0005) ────────────────────
+begin;
+set local role anon;
+do $$
+declare
+  r record;
+  v_today date := public.tr_today();
+begin
+  -- Item 1: Tier 2 long-tail (honey, no baseline yet) -> ACCEPTED
+  -- Item 2: Sunflower oil at 2x baseline (>35% outlier) -> PENDING
+  -- Item 3: Unknown canonical -> REJECTED
+  select * into r from public.submit_anonymized_receipt_prices(
+    'BIM',
+    'istanbul-kadikoy',
+    v_today,
+    jsonb_build_array(
+      jsonb_build_object('canonical_id', 'honey', 'label_tr', 'Çiçek Balı 850 g', 'pack_qty', 850, 'price_kurus', 24990),
+      jsonb_build_object('canonical_id', 'sunflower_oil', 'label_tr', 'Ayçiçek yağı 5 L', 'pack_qty', 5000, 'price_kurus', 99990),
+      jsonb_build_object('canonical_id', 'does_not_exist', 'label_tr', 'Bilinmeyen', 'pack_qty', 1000, 'price_kurus', 5000)
+    )
+  );
+  assert r.accepted_count = 1, format('expected 1 accepted, got %s', r.accepted_count);
+  assert r.pending_count  = 1, format('expected 1 pending, got %s', r.pending_count);
+  assert r.rejected_count = 1, format('expected 1 rejected, got %s', r.rejected_count);
+
+  assert exists (
+    select 1 from public.get_resolved_prices('istanbul-kadikoy', array['honey'])
+    where chain_id = 'BIM' and price_kurus = 24990 and badge = 'VERIFIED_TODAY'
+  ), 'Tier 2 honey price should immediately resolve as VERIFIED_TODAY';
+end $$;
+rollback;
+
 \echo 'All assertions passed.'
