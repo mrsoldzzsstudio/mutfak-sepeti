@@ -102,6 +102,7 @@ import java.util.Locale
  */
 @Composable
 fun ReceiptRoute(
+    onOpenPaywall: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: ReceiptViewModel = hiltViewModel(),
 ) {
@@ -180,6 +181,7 @@ fun ReceiptRoute(
         onDiscardDraft = viewModel::discardDraft,
         onDismissBanner = viewModel::dismissBanner,
         onDeleteReceipt = viewModel::deleteReceipt,
+        onOpenPaywall = onOpenPaywall,
         modifier = modifier,
     )
 }
@@ -200,6 +202,7 @@ fun ReceiptScreen(
     onDiscardDraft: () -> Unit,
     onDismissBanner: () -> Unit,
     onDeleteReceipt: (String) -> Unit,
+    onOpenPaywall: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var editingLineId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -244,6 +247,7 @@ fun ReceiptScreen(
                 onDemoSampleClick = onDemoSampleClick,
                 onDismissBanner = onDismissBanner,
                 onDeleteReceipt = onDeleteReceipt,
+                onOpenPaywall = onOpenPaywall,
                 modifier = modifier,
             )
         }
@@ -272,6 +276,7 @@ private fun ReceiptHomeView(
     onDemoSampleClick: () -> Unit,
     onDismissBanner: () -> Unit,
     onDeleteReceipt: (String) -> Unit,
+    onOpenPaywall: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -342,7 +347,13 @@ private fun ReceiptHomeView(
         }
 
         item { SectionHeader(stringResource(R.string.inflation_title)) }
-        item { PersonalInflationCard(state.inflation) }
+        item {
+            PersonalInflationCard(
+                summary = state.inflation,
+                isPremium = state.isPremium,
+                onOpenPaywall = onOpenPaywall,
+            )
+        }
 
         if (state.inflation.trackedItemChanges.isNotEmpty()) {
             item {
@@ -649,7 +660,11 @@ private fun LineEditSheet(
 }
 
 @Composable
-private fun PersonalInflationCard(summary: PersonalInflationSummary) {
+private fun PersonalInflationCard(
+    summary: PersonalInflationSummary,
+    isPremium: Boolean,
+    onOpenPaywall: () -> Unit,
+) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         modifier = Modifier.fillMaxWidth(),
@@ -688,6 +703,19 @@ private fun PersonalInflationCard(summary: PersonalInflationSummary) {
                         fontWeight = FontWeight.SemiBold,
                         color = if (change > 0.05) MaterialTheme.colorScheme.error else MsColors.Savings,
                     )
+                }
+                if (!isPremium) {
+                    Text(
+                        stringResource(R.string.inflation_free_window_note),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TextButton(
+                        onClick = onOpenPaywall,
+                        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp),
+                    ) {
+                        Text(stringResource(R.string.inflation_premium))
+                    }
                 }
             }
         }

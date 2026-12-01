@@ -52,6 +52,7 @@ data class UserProfile(
     val householdSize: Int = 2,
     val hasBaby: Boolean = false,
     val hasPet: Boolean = false,
+    val sharePricesByDefault: Boolean = true,
 )
 
 /** Sync status exposed by offline-first repositories so the UI can show subtle feedback. */

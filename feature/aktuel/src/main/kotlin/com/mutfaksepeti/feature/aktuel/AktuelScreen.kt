@@ -131,13 +131,18 @@ class AktuelViewModel @Inject constructor(
 }
 
 @Composable
-fun AktuelRoute(modifier: Modifier = Modifier, viewModel: AktuelViewModel = hiltViewModel()) {
+fun AktuelRoute(
+    onOpenPaywall: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    viewModel: AktuelViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     AktuelScreen(
         state = state,
         onSetBasketOnly = viewModel::setBasketOnly,
         onSelectChain = viewModel::selectChain,
         onAddToBasket = viewModel::addToBasket,
+        onOpenPaywall = onOpenPaywall,
         modifier = modifier,
     )
 }
@@ -148,6 +153,7 @@ fun AktuelScreen(
     onSetBasketOnly: (Boolean) -> Unit,
     onSelectChain: (Chain?) -> Unit,
     onAddToBasket: (String) -> Unit,
+    onOpenPaywall: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (state.loading) {
@@ -208,12 +214,12 @@ fun AktuelScreen(
             DealCard(item, onAddToBasket = onAddToBasket)
         }
         item {
-            Text(
-                stringResource(R.string.aktuel_alerts_premium),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 8.dp),
-            )
+            androidx.compose.material3.TextButton(
+                onClick = onOpenPaywall,
+                modifier = Modifier.padding(top = 4.dp),
+            ) {
+                Text(stringResource(R.string.aktuel_alerts_premium), style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }

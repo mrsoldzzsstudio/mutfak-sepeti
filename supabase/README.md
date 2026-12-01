@@ -7,6 +7,7 @@
 | `migrations/20261201000300_price_resolver.sql` | `resolved_price_mv` + `get_resolved_prices()` RPC (the only client read path) + optional pg_cron refresh |
 | `migrations/20261201000400_seed_import.sql` | Çekirdek 35 import: staging table, Turkish number/date parsing, `import_seed_prices()`, rejects table |
 | `migrations/20261201000500_receipt_contribution.sql` | Anonymized receipt price contribution RPC (`submit_anonymized_receipt_prices`) with ±35% outlier gate |
+| `migrations/20261201000600_user_data_deletion.sql` | KVKK & Play user-data deletion RPC (`delete_my_user_data`) |
 | `seed.sql` | Chains, pilot cities/districts, categories, 118 canonical staples. **Generated** by `tools/gen_seed.py` |
 | `seed/cekirdek35_ornek.csv` | Sample price sheet. **Prices are fictional (ÖRNEK)** and exist for demos/CI only |
 | `scripts/import_cekirdek35.sh` | Founder's weekly import |

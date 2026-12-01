@@ -24,7 +24,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
-        versionName = "0.4.0"
+        versionName = "0.5.0"
     }
 
     signingConfigs {
@@ -67,6 +67,7 @@ dependencies {
     implementation(project(":feature:compare"))
     implementation(project(":feature:aktuel"))
     implementation(project(":feature:receipt"))
+    implementation(project(":feature:settings"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

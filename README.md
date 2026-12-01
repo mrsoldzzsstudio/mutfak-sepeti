@@ -15,13 +15,18 @@ Android app that shows Turkish households which supermarket (BİM, A101, ŞOK, M
 | `:core:data` | Room offline-first cache, DataStore user settings, Supabase PostgREST RPC client (`get_resolved_prices`), plus automatic fallback to demo prices when `SUPABASE_URL`/`SUPABASE_ANON_KEY` are blank |
 | `:core:designsystem` | Theme, shared components, formatters, generated `strings.xml` |
 | `:feature:onboarding` | First-launch onboarding (pilot city/district picker + non-pilot fallback + 25 pre-selected staples) |
-| `:feature:basket` / `compare` / `aktuel` / `receipt` | One module per tab |
+| `:feature:basket` / `compare` / `aktuel` / `receipt` | One module per tab (including on-device ML Kit OCR, Turkish chain parsers, PII sanitizer, `Benim Enflasyonum`) |
+| `:feature:settings` | `Ayarlar`, KVKK data deletion ("Tüm verilerimi sil"), and Play-compliant RevenueCat Paywall |
 
 ## Requirements
 JDK 21 · Android SDK with `platforms;android-37.2` and `build-tools;37.0.0` · Python 3.10+ (generators) · Docker (optional, for SQL tests).
 
-## Supabase config (optional for local dev)
-Copy `local.properties.example` to `local.properties` (git-ignored) and set `SUPABASE_URL` and `SUPABASE_ANON_KEY` (or export them as env vars). When left blank, the app gracefully runs on bundled demo prices with a visible demo banner.
+## Backend & billing config (optional for local dev)
+Copy `local.properties.example` to `local.properties` (git-ignored) and set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `REVENUECAT_ANDROID_API_KEY` (or export them as env vars). When left blank, the app gracefully runs on bundled demo prices + mock entitlements (with a Debug-only Free/Premium switch in `Ayarlar`).
+
+## Play Store & Legal Pack
+- Host-ready Turkish legal pages: `docs/legal/` (`gizlilik-politikasi.html`, `kullanim-kosullari.html`, `veri-silme.html`).
+- Play Console release & 12-tester closed test pack: `docs/play-store/` (`store_listing_tr.md`, `data_safety_checklist.md`, `closed_test_playbook_tr.md`).
 
 ## Common commands
 ```bash

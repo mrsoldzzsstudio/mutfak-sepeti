@@ -59,13 +59,18 @@ import com.mutfaksepeti.core.model.Category
 import java.util.Locale
 
 @Composable
-fun BasketRoute(modifier: Modifier = Modifier, viewModel: BasketViewModel = hiltViewModel()) {
+fun BasketRoute(
+    onOpenPaywall: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    viewModel: BasketViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     BasketScreen(
         state = state,
         onAdd = viewModel::add,
         onUpdateQty = viewModel::updateQty,
         onRemove = viewModel::remove,
+        onOpenPaywall = onOpenPaywall,
         modifier = modifier,
     )
 }
@@ -77,6 +82,7 @@ fun BasketScreen(
     onAdd: (CanonicalProduct) -> Unit,
     onUpdateQty: (String, Long) -> Unit,
     onRemove: (String) -> Unit,
+    onOpenPaywall: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var showAdd by rememberSaveable { mutableStateOf(false) }
@@ -107,6 +113,14 @@ fun BasketScreen(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
+                    if (state.reachedFreeLimit) {
+                        Text(
+                            stringResource(R.string.onb_staples_free_limit),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.clickable(onClick = onOpenPaywall).padding(top = 6.dp),
+                        )
+                    }
                 }
                 state.sections.forEach { (category, rows) ->
                     item(key = "h_${category.id}") { SectionHeader(category.nameTr) }
@@ -120,9 +134,9 @@ fun BasketScreen(
                 }
             }
         }
-        if (!state.loading && state.itemCount < state.maxItems) {
+        if (!state.loading && (state.itemCount < state.maxItems || state.reachedFreeLimit)) {
             ExtendedFloatingActionButton(
-                onClick = { showAdd = true },
+                onClick = { if (state.reachedFreeLimit) onOpenPaywall() else showAdd = true },
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                 text = { Text(stringResource(R.string.basket_add)) },
                 modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),

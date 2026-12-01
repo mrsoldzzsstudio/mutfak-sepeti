@@ -176,4 +176,18 @@ begin
 end $$;
 rollback;
 
+-- ── 7. User data deletion RPC (0006, KVKK & Play compliance) ─────
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+insert into basket_item (canonical_id, qty) values ('sunflower_oil', 5000);
+do $$
+declare v_count int;
+begin
+  v_count := public.delete_my_user_data();
+  assert v_count >= 1, format('expected >=1 deleted row, got %s', v_count);
+  assert (select count(*) from basket_item) = 0, 'caller basket must be wiped';
+end $$;
+rollback;
+
 \echo 'All assertions passed.'

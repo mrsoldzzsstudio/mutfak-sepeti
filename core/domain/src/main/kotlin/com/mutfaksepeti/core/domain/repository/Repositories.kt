@@ -6,9 +6,12 @@ import com.mutfaksepeti.core.model.CanonicalProduct
 import com.mutfaksepeti.core.model.Category
 import com.mutfaksepeti.core.model.City
 import com.mutfaksepeti.core.model.District
+import com.mutfaksepeti.core.model.EntitlementStatus
+import com.mutfaksepeti.core.model.PaywallOfferings
 import com.mutfaksepeti.core.model.ReceiptSaveOutcome
 import com.mutfaksepeti.core.model.ResolvedPrice
 import com.mutfaksepeti.core.model.SavedReceipt
+import com.mutfaksepeti.core.model.SubscriptionPlan
 import com.mutfaksepeti.core.model.SyncState
 import com.mutfaksepeti.core.model.UserLocation
 import com.mutfaksepeti.core.model.UserProfile
@@ -55,7 +58,7 @@ interface AktuelRepository {
     suspend fun refresh(districtId: String, force: Boolean = true): Result<Int>
 }
 
-/** User onboarding state and location preferences (DataStore). */
+/** User onboarding state and location/privacy preferences (DataStore). */
 interface UserSettingsRepository {
     fun observeProfile(): Flow<UserProfile>
     fun observeDistrictId(): Flow<String>
@@ -68,6 +71,7 @@ interface UserSettingsRepository {
         hasPet: Boolean,
     )
     suspend fun updateLocation(location: UserLocation)
+    suspend fun setSharePricesByDefault(enabled: Boolean)
     /** True while Supabase keys are absent and the app runs on bundled demo data. */
     val isDemoData: Boolean
 }
@@ -77,4 +81,25 @@ interface ReceiptRepository {
     fun observeReceipts(): Flow<List<SavedReceipt>>
     suspend fun saveReceipt(receipt: SavedReceipt, contributeToCommunity: Boolean): Result<ReceiptSaveOutcome>
     suspend fun deleteReceipt(receiptId: String)
+}
+
+/**
+ * Subscription & entitlement manager backed by RevenueCat (ADR-0006), with graceful local mock fallback
+ * when `REVENUECAT_ANDROID_API_KEY` is blank.
+ */
+interface SubscriptionRepository {
+    fun observeEntitlement(): Flow<EntitlementStatus>
+    suspend fun fetchOfferings(): PaywallOfferings
+    /** [activityHost] must be an Android `Activity` when running live Google Play Billing. */
+    suspend fun purchase(activityHost: Any, plan: SubscriptionPlan): Result<EntitlementStatus>
+    suspend fun restorePurchases(): Result<EntitlementStatus>
+    suspend fun refreshEntitlement()
+    /** Debug-only override so Free/Premium gates can be verified locally without live keys. */
+    suspend fun setDebugPremiumOverride(enabled: Boolean?)
+    val isRevenueCatConfigured: Boolean
+}
+
+/** Mandatory KVKK & Google Play in-app data deletion ("Tüm verilerimi sil"). */
+interface UserDataDeletionRepository {
+    suspend fun deleteAllUserData(): Result<Unit>
 }

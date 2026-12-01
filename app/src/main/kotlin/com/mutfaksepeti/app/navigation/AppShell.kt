@@ -17,6 +17,7 @@ import androidx.compose.material.icons.outlined.CompareArrows
 import androidx.compose.material.icons.outlined.LocalOffer
 import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ShoppingBasket
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -32,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,6 +60,7 @@ import com.mutfaksepeti.core.designsystem.component.DemoDataBanner
 import com.mutfaksepeti.core.designsystem.component.SyncStatusBanner
 import com.mutfaksepeti.core.domain.repository.LocationRepository
 import com.mutfaksepeti.core.domain.repository.PriceRepository
+import com.mutfaksepeti.core.domain.repository.SubscriptionRepository
 import com.mutfaksepeti.core.domain.repository.UserSettingsRepository
 import com.mutfaksepeti.core.model.City
 import com.mutfaksepeti.core.model.District
@@ -70,6 +73,8 @@ import com.mutfaksepeti.feature.compare.CompareRoute
 import com.mutfaksepeti.feature.onboarding.DistrictPickerContent
 import com.mutfaksepeti.feature.onboarding.OnboardingRoute
 import com.mutfaksepeti.feature.receipt.ReceiptRoute
+import com.mutfaksepeti.feature.settings.PaywallRoute
+import com.mutfaksepeti.feature.settings.SettingsRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.reflect.KClass
@@ -112,6 +117,7 @@ class AppShellViewModel @Inject constructor(
     private val settings: UserSettingsRepository,
     private val locations: LocationRepository,
     private val priceRepository: PriceRepository,
+    private val subscriptionRepository: SubscriptionRepository,
 ) : ViewModel() {
 
     val cities: List<City> = locations.cities()
@@ -152,6 +158,12 @@ class AppShellViewModel @Inject constructor(
             priceRepository.refresh(districtId, force = true)
         }
     }
+
+    fun refreshEntitlement() {
+        viewModelScope.launch {
+            subscriptionRepository.refreshEntitlement()
+        }
+    }
 }
 
 @Composable
@@ -159,6 +171,10 @@ fun MutfakSepetiAppShell(viewModel: AppShellViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // Landing on Compare immediately after "Sepetimi hesapla" delivers the promise of the CTA.
     var openCompareAfterOnboarding by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        viewModel.refreshEntitlement()
+    }
 
     when {
         !state.loaded -> {
@@ -197,73 +213,93 @@ private fun MainTabShell(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     var showDistrictSheet by rememberSaveable { mutableStateOf(false) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showPaywall by rememberSaveable { mutableStateOf(false) }
     val nonPilotLabel = stringResource(R.string.onb_district_other_city_label)
 
-    Scaffold(
-        topBar = {
-            Column {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge) },
-                    actions = {
-                        if (!state.isDemoData) {
-                            IconButton(
-                                onClick = onRefresh,
-                                enabled = state.syncState != SyncState.SYNCING,
-                            ) {
-                                Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.sync_refresh_cta))
-                            }
+    when {
+        showPaywall -> {
+            PaywallRoute(onClose = { showPaywall = false })
+        }
+        showSettings -> {
+            SettingsRoute(
+                onBack = { showSettings = false },
+                onChangeDistrict = { showDistrictSheet = true },
+                onOpenPaywall = { showPaywall = true },
+                onDataDeleted = { showSettings = false },
+            )
+        }
+        else -> {
+            Scaffold(
+                topBar = {
+                    Column {
+                        TopAppBar(
+                            title = { Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge) },
+                            actions = {
+                                if (!state.isDemoData) {
+                                    IconButton(
+                                        onClick = onRefresh,
+                                        enabled = state.syncState != SyncState.SYNCING,
+                                    ) {
+                                        Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.sync_refresh_cta))
+                                    }
+                                }
+                                val districtLabel = state.profile.location.label
+                                if (districtLabel.isNotEmpty()) {
+                                    Surface(
+                                        shape = MaterialTheme.shapes.small,
+                                        color = MaterialTheme.colorScheme.surfaceVariant,
+                                        modifier = Modifier
+                                            .padding(end = 4.dp)
+                                            .clickable { showDistrictSheet = true },
+                                    ) {
+                                        Text(
+                                            stringResource(R.string.district_label, districtLabel),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        )
+                                    }
+                                }
+                                IconButton(onClick = { showSettings = true }) {
+                                    Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings_title))
+                                }
+                            },
+                        )
+                        if (state.isDemoData) DemoDataBanner()
+                        SyncStatusBanner(syncState = state.syncState, onRetry = onRefresh)
+                    }
+                },
+                bottomBar = {
+                    NavigationBar {
+                        TopLevelTab.entries.forEach { tab ->
+                            val selected = currentDestination?.hierarchy?.any { it.hasRoute(tab.routeClass) } == true
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = {
+                                    navController.navigate(tab.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                },
+                                icon = { Icon(if (selected) tab.selectedIcon else tab.icon, contentDescription = null) },
+                                label = { Text(stringResource(tab.label)) },
+                            )
                         }
-                        val districtLabel = state.profile.location.label
-                        if (districtLabel.isNotEmpty()) {
-                            Surface(
-                                shape = MaterialTheme.shapes.small,
-                                color = MaterialTheme.colorScheme.surfaceVariant,
-                                modifier = Modifier
-                                    .padding(end = 12.dp)
-                                    .clickable { showDistrictSheet = true },
-                            ) {
-                                Text(
-                                    stringResource(R.string.district_label, districtLabel),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                )
-                            }
-                        }
-                    },
-                )
-                if (state.isDemoData) DemoDataBanner()
-                SyncStatusBanner(syncState = state.syncState, onRetry = onRefresh)
-            }
-        },
-        bottomBar = {
-            NavigationBar {
-                TopLevelTab.entries.forEach { tab ->
-                    val selected = currentDestination?.hierarchy?.any { it.hasRoute(tab.routeClass) } == true
-                    NavigationBarItem(
-                        selected = selected,
-                        onClick = {
-                            navController.navigate(tab.route) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(if (selected) tab.selectedIcon else tab.icon, contentDescription = null) },
-                        label = { Text(stringResource(tab.label)) },
-                    )
+                    }
+                },
+            ) { padding ->
+                NavHost(
+                    navController = navController,
+                    startDestination = startDestination,
+                    modifier = Modifier.fillMaxSize().padding(padding),
+                ) {
+                    composable<BasketDestination> { BasketRoute(onOpenPaywall = { showPaywall = true }) }
+                    composable<CompareDestination> { CompareRoute(onOpenPaywall = { showPaywall = true }) }
+                    composable<AktuelDestination> { AktuelRoute(onOpenPaywall = { showPaywall = true }) }
+                    composable<ReceiptDestination> { ReceiptRoute(onOpenPaywall = { showPaywall = true }) }
                 }
             }
-        },
-    ) { padding ->
-        NavHost(
-            navController = navController,
-            startDestination = startDestination,
-            modifier = Modifier.fillMaxSize().padding(padding),
-        ) {
-            composable<BasketDestination> { BasketRoute() }
-            composable<CompareDestination> { CompareRoute() }
-            composable<AktuelDestination> { AktuelRoute() }
-            composable<ReceiptDestination> { ReceiptRoute() }
         }
     }
 

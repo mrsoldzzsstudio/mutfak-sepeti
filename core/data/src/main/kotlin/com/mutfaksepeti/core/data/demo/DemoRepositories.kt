@@ -141,5 +141,9 @@ class DemoUserSettingsRepository @Inject constructor() : UserSettingsRepository 
         profile.update { it.copy(location = location) }
     }
 
+    override suspend fun setSharePricesByDefault(enabled: Boolean) {
+        profile.update { it.copy(sharePricesByDefault = enabled) }
+    }
+
     override val isDemoData: Boolean = true
 }

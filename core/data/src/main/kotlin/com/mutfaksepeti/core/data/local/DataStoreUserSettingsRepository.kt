@@ -35,6 +35,7 @@ class DataStoreUserSettingsRepository @Inject constructor(
             householdSize = prefs[KEY_HOUSEHOLD_SIZE] ?: 2,
             hasBaby = prefs[KEY_HAS_BABY] ?: false,
             hasPet = prefs[KEY_HAS_PET] ?: false,
+            sharePricesByDefault = prefs[KEY_SHARE_PRICES_BY_DEFAULT] ?: true,
         )
     }.distinctUntilChanged()
 
@@ -74,6 +75,12 @@ class DataStoreUserSettingsRepository @Inject constructor(
         }
     }
 
+    override suspend fun setSharePricesByDefault(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[KEY_SHARE_PRICES_BY_DEFAULT] = enabled
+        }
+    }
+
     private companion object {
         val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val KEY_DISTRICT_ID = stringPreferencesKey("district_id")
@@ -83,5 +90,6 @@ class DataStoreUserSettingsRepository @Inject constructor(
         val KEY_HOUSEHOLD_SIZE = intPreferencesKey("household_size")
         val KEY_HAS_BABY = booleanPreferencesKey("has_baby")
         val KEY_HAS_PET = booleanPreferencesKey("has_pet")
+        val KEY_SHARE_PRICES_BY_DEFAULT = booleanPreferencesKey("share_prices_by_default")
     }
 }

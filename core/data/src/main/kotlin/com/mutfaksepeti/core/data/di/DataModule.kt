@@ -18,11 +18,15 @@ import com.mutfaksepeti.core.data.local.ResolvedPriceDao
 import com.mutfaksepeti.core.data.remote.SupabaseConfig
 import com.mutfaksepeti.core.data.remote.SupabasePriceRemoteDataSource
 import com.mutfaksepeti.core.data.remote.SupabaseReceiptContributionRemoteDataSource
+import com.mutfaksepeti.core.data.repository.DefaultUserDataDeletionRepository
 import com.mutfaksepeti.core.data.repository.OfflineFirstAktuelRepository
 import com.mutfaksepeti.core.data.repository.OfflineFirstPriceRepository
 import com.mutfaksepeti.core.data.repository.OfflineFirstReceiptRepository
 import com.mutfaksepeti.core.data.repository.RoomBasketRepository
 import com.mutfaksepeti.core.data.repository.SeedLocationRepository
+import com.mutfaksepeti.core.data.subscription.MockSubscriptionRepository
+import com.mutfaksepeti.core.data.subscription.RevenueCatConfig
+import com.mutfaksepeti.core.data.subscription.RevenueCatSubscriptionRepository
 import com.mutfaksepeti.core.domain.basket.BasketEngine
 import com.mutfaksepeti.core.domain.receipt.TurkishReceiptParser
 import com.mutfaksepeti.core.domain.repository.AktuelRepository
@@ -31,6 +35,8 @@ import com.mutfaksepeti.core.domain.repository.CatalogRepository
 import com.mutfaksepeti.core.domain.repository.LocationRepository
 import com.mutfaksepeti.core.domain.repository.PriceRepository
 import com.mutfaksepeti.core.domain.repository.ReceiptRepository
+import com.mutfaksepeti.core.domain.repository.SubscriptionRepository
+import com.mutfaksepeti.core.domain.repository.UserDataDeletionRepository
 import com.mutfaksepeti.core.domain.repository.UserSettingsRepository
 import dagger.Binds
 import dagger.Module
@@ -143,6 +149,33 @@ abstract class DataModule {
                 SupabaseReceiptContributionRemoteDataSource(client)
             } else null,
             priceRepository = priceRepository,
+        )
+
+        @Provides @Singleton
+        fun revenueCatConfig(): RevenueCatConfig = RevenueCatConfig(
+            apiKey = BuildConfig.REVENUECAT_ANDROID_API_KEY,
+        )
+
+        @Provides @Singleton
+        fun subscriptionRepository(
+            @ApplicationContext context: Context,
+            config: RevenueCatConfig,
+            dataStore: DataStore<Preferences>,
+        ): SubscriptionRepository = if (config.isConfigured) {
+            RevenueCatSubscriptionRepository(context = context, config = config, dataStore = dataStore)
+        } else {
+            MockSubscriptionRepository(dataStore = dataStore)
+        }
+
+        @Provides @Singleton
+        fun userDataDeletionRepository(
+            database: MutfakSepetiDatabase,
+            dataStore: DataStore<Preferences>,
+            supabaseClient: SupabaseClient?,
+        ): UserDataDeletionRepository = DefaultUserDataDeletionRepository(
+            database = database,
+            dataStore = dataStore,
+            supabaseClient = supabaseClient,
         )
     }
 }

@@ -9,7 +9,9 @@ import com.mutfaksepeti.core.domain.receipt.TurkishReceiptParser
 import com.mutfaksepeti.core.domain.receipt.TurkishTextNormalizer
 import com.mutfaksepeti.core.domain.repository.CatalogRepository
 import com.mutfaksepeti.core.domain.repository.ReceiptRepository
+import com.mutfaksepeti.core.domain.repository.SubscriptionRepository
 import com.mutfaksepeti.core.domain.repository.UserSettingsRepository
+import com.mutfaksepeti.core.domain.subscription.EntitlementGate
 import com.mutfaksepeti.core.model.CanonicalProduct
 import com.mutfaksepeti.core.model.Chain
 import com.mutfaksepeti.core.model.Kurus
@@ -56,6 +58,8 @@ data class ReceiptUiState(
     val processing: Boolean = false,
     val saving: Boolean = false,
     val isDemoData: Boolean = true,
+    val isPremium: Boolean = false,
+    val hasOlderHiddenReceipts: Boolean = false,
     val draft: ReceiptDraftUi? = null,
     val errorMessageRes: ReceiptError? = null,
     val lastSaveOutcome: ReceiptSaveOutcome? = null,
@@ -73,6 +77,7 @@ class ReceiptViewModel @Inject constructor(
     private val parser: TurkishReceiptParser,
     private val receiptRepository: ReceiptRepository,
     private val userSettingsRepository: UserSettingsRepository,
+    private val subscriptionRepository: SubscriptionRepository,
     private val ocrEngine: MlKitReceiptOcrEngine,
 ) : ViewModel() {
 
@@ -89,16 +94,21 @@ class ReceiptViewModel @Inject constructor(
 
     private val editorState = MutableStateFlow(MutableEditorState())
     private var currentDistrictId: String = "istanbul-kadikoy"
+    private var shareByDefault: Boolean = true
 
     val uiState: StateFlow<ReceiptUiState> = combine(
         editorState,
         receiptRepository.observeReceipts(),
         userSettingsRepository.observeProfile(),
-    ) { editor, receipts, profile ->
+        subscriptionRepository.observeEntitlement(),
+    ) { editor, receipts, profile, entitlement ->
         currentDistrictId = profile.location.districtId
-        val ym = YearMonth.now(ZoneId.of("Europe/Istanbul")).toString()
+        shareByDefault = profile.sharePricesByDefault
+        val today = LocalDate.now(ZoneId.of("Europe/Istanbul"))
+        val ym = YearMonth.from(today).toString()
+        val visibleForInflation = EntitlementGate.filterReceiptsForInflation(receipts, entitlement, today)
         val inflation = PersonalInflationCalculator.calculate(
-            receipts = receipts,
+            receipts = visibleForInflation,
             productsById = productsById,
             currentYearMonth = ym,
         )
@@ -106,6 +116,8 @@ class ReceiptViewModel @Inject constructor(
             processing = editor.processing,
             saving = editor.saving,
             isDemoData = userSettingsRepository.isDemoData,
+            isPremium = entitlement.isPremium,
+            hasOlderHiddenReceipts = EntitlementGate.hasOlderHiddenReceipts(receipts, entitlement, today),
             draft = editor.draft,
             errorMessageRes = editor.error,
             lastSaveOutcome = editor.lastSaveOutcome,
@@ -192,6 +204,7 @@ class ReceiptViewModel @Inject constructor(
                     lines = parsed.lines,
                     inputType = inputType,
                     piiRedactionsCount = parsed.piiRedactionsCount,
+                    shareAnonymizedPrices = shareByDefault,
                 ),
             )
         }

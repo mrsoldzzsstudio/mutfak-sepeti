@@ -56,14 +56,28 @@ import com.mutfaksepeti.core.domain.basket.SplitResult
 import com.mutfaksepeti.core.domain.basket.StoreAssignment
 
 @Composable
-fun CompareRoute(modifier: Modifier = Modifier, viewModel: CompareViewModel = hiltViewModel()) {
+fun CompareRoute(
+    onOpenPaywall: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    viewModel: CompareViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    CompareScreen(state, onShare = { text -> shareToWhatsApp(context, text) }, modifier = modifier)
+    CompareScreen(
+        state = state,
+        onShare = { text -> shareToWhatsApp(context, text) },
+        onOpenPaywall = onOpenPaywall,
+        modifier = modifier,
+    )
 }
 
 @Composable
-fun CompareScreen(state: CompareUiState, onShare: (String) -> Unit, modifier: Modifier = Modifier) {
+fun CompareScreen(
+    state: CompareUiState,
+    onShare: (String) -> Unit,
+    onOpenPaywall: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
     if (state.loading) {
         Box(modifier.fillMaxSize()) { CircularProgressIndicator(Modifier.align(Alignment.Center)) }
         return
@@ -111,7 +125,13 @@ fun CompareScreen(state: CompareUiState, onShare: (String) -> Unit, modifier: Mo
         }
 
         item { SectionHeader(stringResource(R.string.compare_split_header)) }
-        item { SplitCard(comparison.split) }
+        item {
+            SplitCard(
+                split = comparison.split,
+                canViewFullSplit = state.canViewFullSplit,
+                onOpenPaywall = onOpenPaywall,
+            )
+        }
 
         item { SectionHeader(stringResource(R.string.compare_single_header)) }
         items(comparison.singleStore, key = { it.chain.id }) { result ->
@@ -151,7 +171,11 @@ fun CompareScreen(state: CompareUiState, onShare: (String) -> Unit, modifier: Mo
 }
 
 @Composable
-private fun SplitCard(split: SplitResult?) {
+private fun SplitCard(
+    split: SplitResult?,
+    canViewFullSplit: Boolean,
+    onOpenPaywall: () -> Unit,
+) {
     var expanded by rememberSaveable { mutableStateOf(false) }
 
     Card(
@@ -159,41 +183,60 @@ private fun SplitCard(split: SplitResult?) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (split == null) {
-                Text(stringResource(R.string.compare_split_not_worth), style = MaterialTheme.typography.bodyLarge)
-            } else {
-                SavingsText(
-                    stringResource(
-                        R.string.compare_split_body,
-                        split.first.chain.displayName,
-                        split.second.chain.displayName,
-                        split.savings.format(false),
-                    ),
-                )
-                StoreSummaryLine(split.first)
-                StoreSummaryLine(split.second)
-
-                TextButton(
-                    onClick = { expanded = !expanded },
-                    contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
-                ) {
-                    Text(
-                        if (expanded) stringResource(R.string.compare_split_hide_items)
-                        else stringResource(R.string.compare_split_show_items),
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Icon(
-                        if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                        contentDescription = null,
-                    )
+            when {
+                split == null -> {
+                    Text(stringResource(R.string.compare_split_not_worth), style = MaterialTheme.typography.bodyLarge)
                 }
+                !canViewFullSplit -> {
+                    Text(
+                        stringResource(R.string.compare_split_teaser_badge),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MsColors.Savings,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        stringResource(R.string.compare_split_locked),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Button(onClick = onOpenPaywall, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.compare_split_teaser_cta))
+                    }
+                }
+                else -> {
+                    SavingsText(
+                        stringResource(
+                            R.string.compare_split_body,
+                            split.first.chain.displayName,
+                            split.second.chain.displayName,
+                            split.savings.format(false),
+                        ),
+                    )
+                    StoreSummaryLine(split.first)
+                    StoreSummaryLine(split.second)
 
-                AnimatedVisibility(visible = expanded) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        HorizontalDivider()
-                        StoreBreakdown(split.first)
-                        HorizontalDivider()
-                        StoreBreakdown(split.second)
+                    TextButton(
+                        onClick = { expanded = !expanded },
+                        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            if (expanded) stringResource(R.string.compare_split_hide_items)
+                            else stringResource(R.string.compare_split_show_items),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Icon(
+                            if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                            contentDescription = null,
+                        )
+                    }
+
+                    AnimatedVisibility(visible = expanded) {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            HorizontalDivider()
+                            StoreBreakdown(split.first)
+                            HorizontalDivider()
+                            StoreBreakdown(split.second)
+                        }
                     }
                 }
             }

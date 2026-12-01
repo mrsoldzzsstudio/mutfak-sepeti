@@ -9,7 +9,9 @@ import com.mutfaksepeti.core.domain.basket.QuantityStepper
 import com.mutfaksepeti.core.domain.repository.BasketRepository
 import com.mutfaksepeti.core.domain.repository.CatalogRepository
 import com.mutfaksepeti.core.domain.repository.PriceRepository
+import com.mutfaksepeti.core.domain.repository.SubscriptionRepository
 import com.mutfaksepeti.core.domain.repository.UserSettingsRepository
+import com.mutfaksepeti.core.domain.subscription.EntitlementGate
 import com.mutfaksepeti.core.model.CanonicalProduct
 import com.mutfaksepeti.core.model.Category
 import com.mutfaksepeti.core.model.Chain
@@ -37,15 +39,14 @@ data class BasketUiState(
     val sections: List<Pair<Category, List<BasketRowUi>>> = emptyList(),
     val categories: List<Category> = emptyList(),
     val itemCount: Int = 0,
-    val maxItems: Int = PREMIUM_LIMIT,
+    val maxItems: Int = EntitlementGate.FREE_BASKET_LIMIT,
+    val isPremium: Boolean = false,
     val cheapestChain: Chain? = null,
     val cheapestTotal: Kurus? = null,
     val addable: List<CanonicalProduct> = emptyList(),
 ) {
-    companion object {
-        /** Premium limit; free limit (10) is enforced in G5 with the paywall (ADR-0006). */
-        const val PREMIUM_LIMIT = 30
-    }
+    val reachedFreeLimit: Boolean
+        get() = !isPremium && itemCount >= maxItems
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -56,10 +57,15 @@ class BasketViewModel @Inject constructor(
     private val prices: PriceRepository,
     private val engine: BasketEngine,
     settings: UserSettingsRepository,
+    subscriptionRepository: SubscriptionRepository,
 ) : ViewModel() {
 
-    val uiState: StateFlow<BasketUiState> = combine(basketRepository.observeBasket(), settings.observeDistrictId()) { b, d -> b to d }
-        .flatMapLatest { (basket, district) ->
+    val uiState: StateFlow<BasketUiState> = combine(
+        basketRepository.observeBasket(),
+        settings.observeDistrictId(),
+        subscriptionRepository.observeEntitlement(),
+    ) { b, d, ent -> Triple(b, d, ent) }
+        .flatMapLatest { (basket, district, entitlement) ->
             prices.observeResolvedPrices(district, basket.map { it.canonicalId }.toSet()).map { resolved ->
                 val lines = basket.mapNotNull { item -> catalog.product(item.canonicalId)?.let { BasketLine(it, item.qty) } }
                 val comparison = engine.compare(lines, resolved)
@@ -79,6 +85,8 @@ class BasketViewModel @Inject constructor(
                         .sortedBy { it.first.sortOrder },
                     categories = allCategories,
                     itemCount = rows.size,
+                    maxItems = EntitlementGate.maxBasketItems(entitlement),
+                    isPremium = entitlement.isPremium,
                     cheapestChain = comparison.cheapest?.chain,
                     cheapestTotal = comparison.cheapest?.total,
                     addable = catalog.products().filterNot { it.id in inBasket },

@@ -8,8 +8,10 @@ import com.mutfaksepeti.core.domain.basket.BasketLine
 import com.mutfaksepeti.core.domain.repository.BasketRepository
 import com.mutfaksepeti.core.domain.repository.CatalogRepository
 import com.mutfaksepeti.core.domain.repository.PriceRepository
+import com.mutfaksepeti.core.domain.repository.SubscriptionRepository
 import com.mutfaksepeti.core.domain.repository.UserSettingsRepository
 import com.mutfaksepeti.core.domain.share.WhatsAppListFormatter
+import com.mutfaksepeti.core.domain.subscription.EntitlementGate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,6 +26,7 @@ data class CompareUiState(
     val loading: Boolean = true,
     val isEmptyBasket: Boolean = false,
     val isPilotLocation: Boolean = true,
+    val canViewFullSplit: Boolean = false,
     val comparison: BasketComparison? = null,
     val shareText: String? = null,
 )
@@ -36,31 +39,38 @@ class CompareViewModel @Inject constructor(
     prices: PriceRepository,
     engine: BasketEngine,
     settings: UserSettingsRepository,
+    subscriptionRepository: SubscriptionRepository,
 ) : ViewModel() {
 
     val uiState: StateFlow<CompareUiState> = combine(
         basketRepository.observeBasket(),
         settings.observeProfile(),
-    ) { basket, profile -> basket to profile }
-        .flatMapLatest { (basket, profile) ->
+        subscriptionRepository.observeEntitlement(),
+    ) { basket, profile, entitlement -> Triple(basket, profile, entitlement) }
+        .flatMapLatest { (basket, profile, entitlement) ->
             prices.observeResolvedPrices(profile.location.districtId, basket.map { it.canonicalId }.toSet()).map { resolved ->
+                val canSplit = EntitlementGate.canViewFullSplit(entitlement)
                 val lines = basket.mapNotNull { item -> catalog.product(item.canonicalId)?.let { BasketLine(it, item.qty) } }
                 if (lines.isEmpty()) {
                     CompareUiState(
                         loading = false,
                         isEmptyBasket = true,
                         isPilotLocation = profile.location.isPilot,
+                        canViewFullSplit = canSplit,
                         comparison = null,
                         shareText = null,
                     )
                 } else {
                     val comparison = engine.compare(lines, resolved)
+                    // WhatsApp share is always FREE (viral loop); Free users export the cheapest single-store list.
+                    val shareComparison = if (canSplit) comparison else comparison.copy(split = null)
                     CompareUiState(
                         loading = false,
                         isEmptyBasket = false,
                         isPilotLocation = profile.location.isPilot,
+                        canViewFullSplit = canSplit,
                         comparison = comparison,
-                        shareText = WhatsAppListFormatter.format(comparison),
+                        shareText = WhatsAppListFormatter.format(shareComparison),
                     )
                 }
             }

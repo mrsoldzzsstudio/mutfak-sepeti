@@ -52,5 +52,16 @@ Status: `TODO` · `IN_PROGRESS` · `BLOCKED` · `DONE`. Owner: `agent` or `PO` (
 | G4-06 | Confirm-before-save review UI (line edit sheet, KVKK PII banner & consent checkbox, demo fallback) + `Benim Enflasyonum` dashboard + receipt history | agent | DONE | 2 unit tests in `ReceiptViewModelTest` |
 | G4-07 | Full verification (`assembleDebug test lintDebug`, merged manifest audit) | agent | DONE | 35 unit tests passing, 0 lint errors, strictly `INTERNET`-only manifest |
 
-## G5–G6
-Broken down into tasks when each gate is approved (see `plan.md`).
+## G5 — Monetization (RevenueCat), Settings & KVKK Deletion, Play Store Pack
+| ID | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| G5-01 | RevenueCat Android SDK `11.5.0` behind `SubscriptionRepository` + `REVENUECAT_ANDROID_API_KEY` from `local.properties`/`BuildConfig` + local Mock fallback | agent | DONE | Includes Debug-only Free/Premium override persisted in DataStore |
+| G5-02 | Enforce ADR-0006 Free/Premium gates (`EntitlementGate`: 10/30 basket limit, 2-store split teaser, 4-week inflation window, Aktüel push CTA) | agent | DONE | Unit-tested in `EntitlementGateTest` |
+| G5-03 | Play-compliant Turkish Paywall (`PaywallScreen`, dynamic Offerings + D9 79 ₺/ay & 599 ₺/yıl 7-day trial fallback, restore, legal links) | agent | DONE | Unit-tested in `PaywallAndSettingsViewModelTest` |
+| G5-04 | `Ayarlar` screen (district switcher, subscription + Play deep-link, community share toggle, KVKK notice, Debug toggle, working "Tüm verilerimi sil") + Supabase migration `0006` | agent | DONE | Wipes Room + DataStore + remote RPC; validated on Postgres 17 + Robolectric |
+| G5-05 | Host-ready Turkish legal HTML pages (`docs/legal/gizlilik-politikasi.html`, `kullanim-kosullari.html`, `veri-silme.html`) | agent | DONE | |
+| G5-06 | Play Store release & 12-tester closed test pack (`docs/play-store/store_listing_tr.md`, `data_safety_checklist.md`, `closed_test_playbook_tr.md`) | agent | DONE | |
+| G5-07 | Verification (`assembleDebug test lintDebug` + `assembleRelease` R8 check + merged manifest audit) | agent | DONE | 40 unit tests, 0 lint errors, 3.8 MB R8 release APK, strictly `INTERNET` + `BILLING` manifest |
+
+## G6
+Closed test (≥12 testers × 14 days) → Production pilot in İstanbul, Ankara, Antalya (see `docs/play-store/closed_test_playbook_tr.md`).

@@ -122,6 +122,9 @@ class OnboardingViewModelTest {
         override suspend fun updateLocation(location: UserLocation) {
             profile.value = profile.value.copy(location = location)
         }
+        override suspend fun setSharePricesByDefault(enabled: Boolean) {
+            profile.value = profile.value.copy(sharePricesByDefault = enabled)
+        }
         override val isDemoData: Boolean = true
     }
 

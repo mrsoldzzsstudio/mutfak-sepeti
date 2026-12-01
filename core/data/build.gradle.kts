@@ -25,6 +25,11 @@ android {
         minSdk = 26
         buildConfigField("String", "SUPABASE_URL", quoteForBuildConfig(secretValue("SUPABASE_URL")))
         buildConfigField("String", "SUPABASE_ANON_KEY", quoteForBuildConfig(secretValue("SUPABASE_ANON_KEY")))
+        buildConfigField(
+            "String",
+            "REVENUECAT_ANDROID_API_KEY",
+            quoteForBuildConfig(secretValue("REVENUECAT_ANDROID_API_KEY")),
+        )
     }
     buildFeatures {
         buildConfig = true
@@ -52,6 +57,7 @@ dependencies {
     implementation(libs.supabase.postgrest)
     implementation(libs.ktor.client.okhttp)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.revenuecat.purchases)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

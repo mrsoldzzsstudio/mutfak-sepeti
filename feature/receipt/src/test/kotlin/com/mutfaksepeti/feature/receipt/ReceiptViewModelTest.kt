@@ -99,7 +99,18 @@ class ReceiptViewModelTest {
             override fun observeOnboardingCompleted(): Flow<Boolean> = p.map { it.onboardingCompleted }
             override suspend fun completeOnboarding(location: UserLocation, householdSize: Int, hasBaby: Boolean, hasPet: Boolean) {}
             override suspend fun updateLocation(location: UserLocation) {}
+            override suspend fun setSharePricesByDefault(enabled: Boolean) {}
             override val isDemoData: Boolean = true
+        }
+        val fakeSub = object : com.mutfaksepeti.core.domain.repository.SubscriptionRepository {
+            override fun observeEntitlement() = MutableStateFlow(com.mutfaksepeti.core.model.EntitlementStatus())
+            override suspend fun fetchOfferings() = com.mutfaksepeti.core.model.PaywallOfferings.Fallback
+            override suspend fun purchase(activityHost: Any, plan: com.mutfaksepeti.core.model.SubscriptionPlan) =
+                Result.success(com.mutfaksepeti.core.model.EntitlementStatus())
+            override suspend fun restorePurchases() = Result.success(com.mutfaksepeti.core.model.EntitlementStatus())
+            override suspend fun refreshEntitlement() = Unit
+            override suspend fun setDebugPremiumOverride(enabled: Boolean?) = Unit
+            override val isRevenueCatConfigured = false
         }
 
         val vm = ReceiptViewModel(
@@ -107,6 +118,7 @@ class ReceiptViewModelTest {
             parser = TurkishReceiptParser(products),
             receiptRepository = receiptRepo,
             userSettingsRepository = settings,
+            subscriptionRepository = fakeSub,
             ocrEngine = MlKitReceiptOcrEngine(),
         )
         val collector = backgroundScope.launch { vm.uiState.collect {} }

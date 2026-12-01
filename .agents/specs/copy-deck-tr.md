@@ -298,4 +298,39 @@ _Mutfak Sepeti ile hesaplandı_ 👉 {deeplink}
 | inflation_price_transition | %1$s → %2$s |
 | inflation_receipt_count | %1$d fiş kaydedildi |
 
+## 16. G5 Settings, Paywall & KVKK Additions
+| key | tr |
+|---|---|
+| settings_title | Ayarlar |
+| settings_section_location | Konum |
+| settings_location_subtitle | İlçe değiştir |
+| settings_section_subscription | Abonelik |
+| settings_plan_free | Ücretsiz plan |
+| settings_plan_premium | Mutfak Sepeti Premium |
+| settings_upgrade_cta | Premium'a geç |
+| settings_manage_play | Google Play'de aboneliği yönet |
+| settings_section_privacy | Gizlilik ve KVKK |
+| settings_community_share_title | İsimsiz fiyat paylaşımı |
+| settings_community_share_subtitle | Fiş tararken sadece ürün adı ve fiyat bilgisinin isimsiz olarak paylaşılmasını varsayılan yap. |
+| settings_privacy_policy | Gizlilik Politikası |
+| settings_terms | Kullanım Koşulları |
+| settings_kvkk_notice_title | KVKK Aydınlatma Metni |
+| settings_kvkk_notice_body | Mutfak Sepeti; konum izni, kamera izni veya galeri izni istemez. Sabit sepetin ve fiş geçmişin telefonunda saklanır. Açık rızanla paylaştığın fiş fiyatlarından kart numarası, TCKN/VKN, telefon, IBAN ve kasiyer bilgileri telefonundan çıkmadan önce temizlenir; yalnızca ürün, fiyat, market ve tarih bilgisi isimsiz olarak iletilir. KVKK md. 11 kapsamındaki hakların için tüm verilerini istediğin zaman bu ekrandan tek dokunuşla silebilirsin. |
+| settings_section_danger | Veri yönetimi |
+| settings_delete_all_cta | Tüm verilerimi sil |
+| settings_delete_done | Tüm verilerin silindi. |
+| settings_section_debug | Geliştirici araçları (Debug) |
+| settings_debug_premium_title | Premium modu simüle et |
+| settings_debug_premium_subtitle | Canlı RevenueCat anahtarı olmadan Ücretsiz/Premium kilitlerini test et. |
+| paywall_badge_best_value | En avantajlı |
+| paywall_trial_badge | 7 gün ücretsiz dene |
+| paywall_restore_success | Satın alımların geri yüklendi. |
+| paywall_restore_empty | Aktif bir Premium abonelik bulunamadı. |
+| paywall_purchase_error | Satın alma tamamlanamadı. Tekrar dener misin? |
+| paywall_active_notice | Premium aboneliğin aktif. Tüm özellikler açık. |
+| paywall_legal_links | Gizlilik Politikası · Kullanım Koşulları |
+| compare_split_teaser_cta | Premium ile aç |
+| compare_split_teaser_badge | Tasarruf hazır |
+| inflation_free_window_note | Ücretsiz planda son 4 haftanın verisi gösterilir. |
+
 > **Suffix rule:** never put a Turkish case suffix right after a `%s` placeholder in a resource string (e.g. `%1$s'te`). The right form depends on the word (BİM'de / ŞOK'ta). Either reword the string, or build the word in code with `TurkishSuffix` (`:core:domain`).

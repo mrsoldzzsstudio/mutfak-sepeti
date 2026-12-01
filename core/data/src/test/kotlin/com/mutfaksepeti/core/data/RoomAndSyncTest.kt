@@ -292,4 +292,55 @@ class RoomAndSyncTest {
         repo.deleteReceipt("rec-2")
         assertEquals(1, repo.observeReceipts().first().size)
     }
+
+    @Test
+    fun mockSubscriptionAndFullUserDataDeletionWipeRoomAndDataStore() = runTest {
+        val file = File(context.cacheDir, "test_delete_${System.nanoTime()}.preferences_pb")
+        val dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope) { file }
+
+        val settings = DataStoreUserSettingsRepository(dataStore, SupabaseConfig("", ""))
+        val basket = RoomBasketRepository(db.basketDao())
+        val receipts = com.mutfaksepeti.core.data.repository.OfflineFirstReceiptRepository(
+            receiptDao = db.receiptDao(),
+            remote = null,
+            priceRepository = com.mutfaksepeti.core.data.demo.DemoPriceRepository(),
+        )
+        val subscription = com.mutfaksepeti.core.data.subscription.MockSubscriptionRepository(dataStore)
+        val deletion = com.mutfaksepeti.core.data.repository.DefaultUserDataDeletionRepository(db, dataStore, null)
+
+        // Seed state across Room + DataStore + Mock entitlement
+        settings.completeOnboarding(UserLocation.DefaultPilot, householdSize = 3, hasBaby = true, hasPet = false)
+        settings.setSharePricesByDefault(false)
+        basket.add("sunflower_oil", 5000L)
+        receipts.saveReceipt(
+            com.mutfaksepeti.core.model.SavedReceipt(
+                id = "rec-del",
+                chain = Chain.BIM,
+                districtId = "istanbul-kadikoy",
+                purchasedDate = "2026-12-01",
+                total = Kurus(48_990L),
+                inputType = com.mutfaksepeti.core.model.ReceiptInputType.SCAN,
+                syncStatus = com.mutfaksepeti.core.model.ReceiptSyncStatus.LOCAL_ONLY,
+                contributedCount = 0,
+                lines = listOf(
+                    com.mutfaksepeti.core.model.SavedReceiptLine(0, "rec-del", "Ayçiçek yağı 5 L", "sunflower_oil", 5000L, Kurus(48_990L), Kurus(48_990L)),
+                ),
+            ),
+            contributeToCommunity = false,
+        )
+
+        assertFalse(subscription.observeEntitlement().first().isPremium)
+        subscription.setDebugPremiumOverride(true)
+        assertTrue(subscription.observeEntitlement().first().isPremium)
+
+        // Full deletion wipes every Room table and DataStore key
+        assertTrue(deletion.deleteAllUserData().isSuccess)
+        assertTrue(basket.observeBasket().first().isEmpty())
+        assertTrue(receipts.observeReceipts().first().isEmpty())
+        assertFalse(settings.observeOnboardingCompleted().first())
+        assertTrue(settings.observeProfile().first().sharePricesByDefault)
+        assertFalse(subscription.observeEntitlement().first().isPremium)
+
+        file.delete()
+    }
 }

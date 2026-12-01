@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gizlilik Politikası ve KVKK Aydınlatma Metni — Mutfak Sepeti</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.65; max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; color: #1f2421; background: #fafaf8; }
+    @media (prefers-color-scheme: dark) { body { color: #e8ece9; background: #121513; } a { color: #7cd49b; } .card { background: #1b201d; border-color: #2b332e; } }
+    h1 { font-size: 1.7rem; margin-bottom: 4px; color: #1b6b3a; }
+    h2 { font-size: 1.15rem; margin-top: 28px; }
+    .meta { font-size: 0.9rem; color: #5b665f; margin-bottom: 24px; }
+    .card { background: #eef6f0; border: 1px solid #cce3d2; border-radius: 10px; padding: 14px 16px; margin: 16px 0; }
+    ul { padding-left: 20px; }
+    footer { margin-top: 40px; font-size: 0.85rem; color: #5b665f; border-top: 1px solid #d8ded9; padding-top: 16px; }
+  </style>
+</head>
+<body>
+  <h1>Gizlilik Politikası ve KVKK Aydınlatma Metni</h1>
+  <p class="meta">Uygulama: <strong>Mutfak Sepeti</strong> (<code>com.mutfaksepeti.app</code>) · Son güncelleme: 1 Aralık 2026</p>
+
+  <div class="card">
+    <strong>Kısa Özet:</strong> Mutfak Sepeti konum izni, kamera izni veya galeri izni istemez. Sabit sepetin ve fiş geçmişin telefonunda saklanır. Fiş fotoğrafları ve e-Arşiv PDF dosyaları <strong>cihazından çıkmaz</strong>; yalnızca açık rızanla onayladığın ürün, fiyat, market ve tarih bilgisi isimsiz olarak paylaşılır.
+  </div>
+
+  <h2>1. Veri Sorumlusu</h2>
+  <p>6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca veri sorumlusu <strong>Mutfak Sepeti</strong> geliştiricisidir. İletişim: <a href="mailto:destek@mutfaksepeti.com">destek@mutfaksepeti.com</a> (yayın öncesinde kendi resmi e-posta adresinizle güncelleyiniz).</p>
+
+  <h2>2. İşlenen Veriler ve İşleme Amaçları</h2>
+  <ul>
+    <li><strong>İl / ilçe seçimi (manuel):</strong> Konum izni istenmez; yalnızca seçtiğin il/ilçedeki market fiyatlarını göstermek için saklanır.</li>
+    <li><strong>Sabit sepet ve hane tercihleri:</strong> Seçtiğin temel gıda/temizlik ürünleri ve miktarları, haftalık market karşılaştırması yapmak amacıyla cihazında yerel olarak (Room / DataStore) saklanır.</li>
+    <li><strong>Fiş tarama ve e-Arşiv PDF (cihaz içi OCR):</strong> Belge tarayıcı, fotoğraf seçici veya dosya seçici ile seçtiğin fişler <strong>tamamen telefonunun içinde</strong> Google ML Kit ile okunur. Ham fotoğraf veya PDF sunucularımıza <strong>kesinlikle yüklenmez</strong>. Kredi kartı numarası, TCKN/VKN, IBAN, telefon, e-posta, sadakat kartı numarası, ETTN ve kasiyer bilgileri cihaz içinde temizlenir.</li>
+    <li><strong>İsimsiz fiyat paylaşımı (açık rızaya tabi):</strong> Fiş inceleme ekranında açık rıza kutucuğunu işaretlersen yalnızca <em>ürün kategorisi, paket miktarı, fiyat, market ve tarih</em> bilgisi kimliğinden arındırılmış biçimde topluluk fiyat veri tabanına iletilir.</li>
+    <li><strong>Abonelik durumu:</strong> Premium abonelikler Google Play Faturalandırma ve RevenueCat altyapısı üzerinden işlenir. Ödeme kartı bilgilerine Mutfak Sepeti erişemez.</li>
+  </ul>
+
+  <h2>3. Uygulama İzinleri</h2>
+  <p>Uygulama yalnızca sunucudan güncel market fiyatlarını indirmek için <strong>İnternet erişimi</strong> (<code>INTERNET</code>) ve isteğe bağlı abonelikler için <strong>Google Play Faturalandırma</strong> (<code>BILLING</code>) iznini kullanır. Konum, kamera, rehber, mikrofon veya depolama izni talep edilmez.</p>
+
+  <h2>4. Verilerin Saklanması ve Yurt Dışı Aktarım</h2>
+  <p>Sepetin, fiş geçmişin ve kişisel enflasyon hesaplamaların cihazında tutulur. İsimsiz fiyat ve abonelik doğrulama altyapısı Avrupa Birliği (Frankfurt) bölgesindeki sunucularda (Supabase) ve abonelik yönetimi RevenueCat / Google Play üzerinde barındırılır. Aktarımlar şifreli bağlantı (HTTPS/TLS) üzerinden ve KVKK md. 9 ilkelerine uygun olarak yapılır.</p>
+
+  <h2>5. Veri Silme ve KVKK Madde 11 Hakların</h2>
+  <p>KVKK md. 11 kapsamında kişisel verilerinin işlenip işlenmediğini öğrenme, düzeltilmesini veya silinmesini talep etme hakkına sahipsin.</p>
+  <ul>
+    <li><strong>Uygulama içinden anında silme:</strong> <em>Ayarlar &gt; Tüm verilerimi sil</em> adımıyla telefonundaki tüm sepet, fiş ve tercih verileri ile sunucudaki hesap ilişkili kayıtlar kalıcı olarak silinir.</li>
+    <li><strong>Web / e-posta üzerinden silme:</strong> Ayrıntılar için <a href="veri-silme.html">Veri Silme Sayfası</a>nı ziyaret edebilirsin.</li>
+  </ul>
+
+  <footer>
+    Mutfak Sepeti bağımsız bir uygulamadır; BİM, A101, ŞOK, Migros ve Tarım Kredi ile bağlantılı değildir.<br>
+    <a href="kullanim-kosullari.html">Kullanım Koşulları</a> · <a href="veri-silme.html">Hesap ve Veri Silme</a>
+  </footer>
+</body>
+</html>
